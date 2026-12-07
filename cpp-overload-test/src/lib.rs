@@ -9,11 +9,15 @@
 /// The C++ standard library.
 pub mod stdcpp {
     // Add new modules for each type here, in alphabetical order.
+    pub mod array;
     pub mod forward_list;
     pub mod hash;
     pub mod multimap;
+    pub mod stack;
+    pub mod time_point;
     pub mod unordered_map;
     pub mod unordered_multiset;
+    pub mod vector;
 }
 
 // Checks that `build.rs` rebuilds changed `cpp!` code, see `rerun-check.sh`.
