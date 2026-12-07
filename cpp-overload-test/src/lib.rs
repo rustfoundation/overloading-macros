@@ -12,6 +12,7 @@ pub mod stdcpp {
     pub mod array;
     pub mod forward_list;
     pub mod hash;
+    pub mod list;
     pub mod multimap;
     pub mod stack;
     pub mod time_point;

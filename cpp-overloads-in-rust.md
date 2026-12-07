@@ -29,6 +29,7 @@ See the Limitations section below the table for more details.
 | [array]                    | 🌗⛔⚙️[^ac]  | 🌗⚙️[^aa] |            |            |
 | [forward_list]             | ✅           | 🌗⚙️[^1]  | 🌗⚙️？[^2] | ✅         |
 | [hash]                     | ✅           | ✅        |            |           |
+| [list]                     | ✅           | 🌗⚙️[^la] | 🌗[^lm]    | ✅         |
 | [multimap]                 | ✅           | 🌗⚙️？[^ma] | 🌗？[^mm] |            |
 | [stack]                    | ✅           | ⚙️[^6]  | ？         |            |
 | [unordered_map]            | ✅           | 🌗⚙️[^5]  | 🌗⚙️       |          |
@@ -44,6 +45,8 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
 [array]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/array.rs
 [forward_list]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/forward_list.rs
 [hash]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/hash.rs
+[list]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/list.rs
+[stdcpp-list.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/examples/stdcpp-list.rs
 [multimap]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/multimap.rs
 [stack]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/stack.rs
 [time_point]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/time_point.rs
@@ -62,6 +65,8 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
     overload on `self`.
 [^1]: Rust and C++ iterators have different semantics, using adapter types is an ergonomic workaround.
 [^2]: `insert_after` and `splice_after` still need to be analysed.
+[^la]: `front`/`back` have the same `&self`/`&mut self` problem as `forward_list`, see the failing `back` overload in [stdcpp-list.rs].
+[^lm]: `insert`, `erase` and `splice` all work, but iterator positions can't borrow the list (otherwise you couldn't insert while holding one), so Rust can't check that an iterator belongs to the list it's used on.
 [^ma]: `lower_bound`, `upper_bound`, `equal_range` and `at` still need to be analysed.
 [^mm]: `erase(key)` and `erase(pos)` conflict unless the iterator is a distinct type. `emplace` and `extract` still need to be analysed.
 [^3]: The overload macro can't overload on `&self` vs `&mut self`, which limits representing some accessor overloads.
