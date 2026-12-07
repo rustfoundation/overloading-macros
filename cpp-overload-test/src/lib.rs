@@ -16,6 +16,7 @@ pub mod stdcpp {
     pub mod multimap;
     pub mod stack;
     pub mod time_point;
+    pub mod u32string_view;
     pub mod unordered_map;
     pub mod unordered_multiset;
     pub mod vector;

@@ -32,9 +32,10 @@ See the Limitations section below the table for more details.
 | [list]                     | ✅           | 🌗⚙️[^la] | 🌗[^lm]    | ✅         |
 | [multimap]                 | ✅           | 🌗⚙️？[^ma] | 🌗？[^mm] |            |
 | [stack]                    | ✅           | ⚙️[^6]  | ？         |            |
+| [time_point]               | ✅           | ✅               |               | ✅           |
+| [u32string_view]           | 🌗⚙️⛔[^uc]   | 🌗[^ua]    |          |            |
 | [unordered_map]            | ✅           | 🌗⚙️[^5]  | 🌗⚙️       |          |
 | [unordered_multiset]       | ✅           | ✅⚙️[^3]  | ✅         | ？[^4]     |
-| [time_point]               | ✅           | ✅               |               | ✅           |
 | [vector]                   | 🌗⛔[^7]     | ⚙️？[^8]  | 🌗？[^9]   | ？[^10]     |
 
 Constructors: Create an instance of the class, called as `Class::Class(...)`<br/>
@@ -50,6 +51,7 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
 [multimap]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/multimap.rs
 [stack]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/stack.rs
 [time_point]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/time_point.rs
+[u32string_view]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/u32string_view.rs
 [unordered_map]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/unordered_map.rs
 [unordered_multiset]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/unordered_multiset.rs
 [vector]: cpp-overload-test/src/stdcpp/vector.rs
@@ -72,6 +74,8 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
 [^3]: The overload macro can't overload on `&self` vs `&mut self`, which limits representing some accessor overloads.
 [^4]: `extract`, `merge`, and `erase_if` still need analysis. These are C++17/C++20 node handle and non-member function overloads.
 [^5]: `find` and `max_load_factor` use associated functions instead of methods due to macro limitations with `&self` vs `&mut self`.
+[^uc]: All six constructors are wrapped, but iterator/range templates require concrete Rust types; views are limited to `'static` data, and the iterator-pair/pointer-count signature conflict requires a workaround (see example file).
+[^ua]: `compare`, `find`, and `starts_with` are wrapped; C++ default arguments and null-terminated strings require ergonomic workarounds, while some equivalent overloads were skipped under the 'Equivalences & Supersets' rule.
 [^6]: `top` overloads differ only by `const` (`T& top()` and `const T& top() const`) , `&self` vs `&mut self` in Rust, which the overload macro can't represent.
 
 [^7]:
