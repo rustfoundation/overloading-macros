@@ -70,9 +70,12 @@ note: struct defined here, with 1 generic parameter: `N`
    |        ^^^^^^^^^ --------------
 help: add missing generic argument
    |
-66 |     impl<const N: usize> StdArrayN<N><N> {
-   |                                   +++
-
+66 ~     impl<const N: usize> StdArrayN<N><N> {
+67 |         /// Construct an array with every element value-initialized.
+...
+76 |     }
+77 ~ }<const N: usize>
+   |
 Some errors have detailed explanations: E0107, E0425.
 For more information about an error, try `rustc --explain E0107`.
 error: could not compile `cpp-overload-test` (example "stdcpp-array") due to 6 previous errors
