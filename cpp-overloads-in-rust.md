@@ -31,6 +31,7 @@ See the Limitations section below the table for more details.
 | [hash]                     | ✅           | ✅        |            |           |
 | [list]                     | ✅           | 🌗⚙️[^la] | 🌗[^lm]    | ✅         |
 | [multimap]                 | ✅           | 🌗⚙️？[^ma] | 🌗？[^mm] |            |
+| [priority_queue]           | ✅           |           | ✅         |            |
 | [stack]                    | ✅           | ⚙️[^6]  | ？         |            |
 | [time_point]               | ✅           | ✅               |               | ✅           |
 | [u32string_view]           | 🌗⚙️⛔[^uc]   | 🌗[^ua]    |          |            |
@@ -49,6 +50,7 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
 [list]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/list.rs
 [stdcpp-list.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/examples/stdcpp-list.rs
 [multimap]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/multimap.rs
+[priority_queue]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/priority_queue.rs
 [stack]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/stack.rs
 [time_point]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/time_point.rs
 [u32string_view]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/u32string_view.rs

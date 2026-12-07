@@ -14,6 +14,7 @@ pub mod stdcpp {
     pub mod hash;
     pub mod list;
     pub mod multimap;
+    pub mod priority_queue;
     pub mod stack;
     pub mod time_point;
     pub mod u32string_view;
