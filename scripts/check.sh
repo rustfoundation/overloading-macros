@@ -82,8 +82,9 @@ for cmd in "$@"; do
       ;;
 
     rerun-check)
-      # FIXME: inline this script or move it into scripts/
-      /usr/bin/env bash cpp-overload-test/rerun-check.sh
+      # This script traps and resets the filesystem state on errors, so it needs to run in a
+      # separate process.
+      /usr/bin/env bash scripts/rerun-check.sh
       ;;
 
     cpp-overload-test-fail)

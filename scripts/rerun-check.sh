@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
+
 # Checks that new or changed `cpp!` blocks get compiled after an edit, without running
 # `cargo clean` or touching `build.rs`. See `src/rerun_check.rs` for details.
-set -euo pipefail
 
-cd "$(dirname "$0")"
+set -euo pipefail
+cd "$(dirname "$0")/../cpp-overload-test"
+
 ORIGINAL=src/rerun_check.rs
 REPLACEMENT=rerun-check/rerun_check.rs
 BACKUP=$(mktemp)
+
 cp "$ORIGINAL" "$BACKUP"
 trap 'cp "$BACKUP" "$ORIGINAL"; rm -f "$BACKUP"' EXIT
 
