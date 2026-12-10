@@ -117,7 +117,6 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
           toolchain: nightly
-          # Use the same components in every step for caching
           components: cargo,clippy,rustfmt
       - name: Check diagnostic output
         # To bless (update the expected diagnostics), change '/tmp' to 'splat-overload-diagnostics/src/bin',
@@ -137,7 +136,6 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
           toolchain: nightly
-          # Use the same components in every step for caching
           components: cargo,clippy,rustfmt
       - name: Check C++ overload ok cases
         run: scripts/check.sh cpp-overload-test-ok
@@ -147,7 +145,7 @@ jobs:
   cpp-overload-test-fail:
     name: 10. Must-fail C++ overloads
     runs-on: ubuntu-26.04
-    # Don't run unless the test crate has built successfully, crates arealways built for examples.
+    # Don't run unless the test crate has built successfully, crates are always built for examples.
     needs:
       - cpp-overload-test-ok
     steps:
@@ -155,7 +153,6 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
           toolchain: nightly
-          # Use the same components in every step for caching
           components: cargo,clippy,rustfmt
       - name: Check C++ overload fail cases
         # To bless (update the expected output), change '/tmp' to 'cpp-overload-test/examples',
@@ -167,7 +164,6 @@ jobs:
   markdown-lint:
     name: 11. Lint Markdown files
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Run markdownlint-cli
@@ -176,7 +172,6 @@ jobs:
   markdown-style:
     name: 12. Check Markdown style
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Run prettier on Markdown files
