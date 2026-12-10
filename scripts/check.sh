@@ -59,8 +59,9 @@ for cmd in "$@"; do
         echo "testing failure diagnostics: $test_name"
         # We expect cargo to fail, so don't exit the shell when it does
         set +e
-        # Ignore build progress, if it's cached then the built crates change
-        cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
+        # Ignore build progress, if it's cached then the built crates change.
+        # We need to minimise parallelism so diagnostic order is deterministic.
+        RUSTFLAGS="-Zthreads=1" cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
           > "/tmp/$test_name.stderr"
         CARGO_EXIT_CODE=$?
@@ -105,7 +106,7 @@ for cmd in "$@"; do
         # We expect cargo to fail, so don't exit the shell when it does
         set +e
         # Ignore build progress, if it's cached then the built crates change
-        cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
+        RUSTFLAGS="-Zthreads=1" cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
           > "/tmp/$test_name.stderr"
         CARGO_EXIT_CODE=$?
