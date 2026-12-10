@@ -2,9 +2,16 @@
 
 # Check Rust and Markdown files in the repository. Mainly used for CI.
 # Takes a list of checks on the command line, and runs each check.
+# If no checks are provided, runs all the checks.
+
+ALL_CHECKS="build-rust test-rust run-rust clippy-rust doc-rust fmt-rust publish-dry-run diagnostics-rust cpp-overload-test-ok rerun-check cpp-overload-test-fail markdown-lint markdown-style"
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+if [[ $# -eq 0 ]]; then
+  set -- all
+fi
 
 for cmd in "$@"; do
   case $cmd in
@@ -121,8 +128,19 @@ for cmd in "$@"; do
       npx --yes prettier@3.9.6 --check '**/*.md'
       ;;
 
+    # ADDING NEW CHECKS:
+    # 1. Add the check name to the ALL_CHECKS variable.
+    # 2. Implement the check above this comment.
+    # 3. Add the check as a new CI job.
+    # 4. Add the check name to the `all` CI job in `needs:` and `run:`.
+
+    all)
+      "$0" $ALL_CHECKS
+      ;;
+
     *)
       echo "Unknown command: $cmd"
+      echo "Usage: $0 [all | $(echo $ALL_CHECKS | sed 's/ / | /g')]"
       exit 1
       ;;
   esac
