@@ -1,6 +1,6 @@
 # Rust Function Overloading Macros
 
-This repository is a [Rust Foundation *experiment*][experiment-blog] in ergonomic function
+This repository is a [Rust Foundation _experiment_][experiment-blog] in ergonomic function
 overloading in Rust.
 
 The experiment uses macros to improve the ergonomics of the
@@ -51,6 +51,7 @@ cargo add splat-overload || \
 Then use the macro to add overloading to your functions or methods.
 
 <!-- This example should be kept in sync with splat-overload-test/src/bin/readme-example.rs -->
+
 ```rust
 #![feature(splat, tuple_trait)]
 #![allow(incomplete_features, unused_braces)]

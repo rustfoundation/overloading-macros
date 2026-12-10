@@ -1,7 +1,6 @@
-
 # C++ Overloads in Rust: Experimental Outcomes
 
-***This document is an initial, partially reviewed draft***
+_**This document is an initial, partially reviewed draft**_
 
 This table shows how well C++ standard library overloads can be represented in Rust.
 
@@ -10,34 +9,34 @@ overloading macro: they are not Rust language design decisions.
 
 See the Limitations section below the table for more details.
 
-*Key:*<br/>
+_Key:_<br/>
 ⛔ Conflicting Overloads<br/>
 🦀 Rust Compiler Limitations<br/>
 ⚙️ Overload Macro Limitations<br/>
 🌗 Partial Support or Poor Ergonomics<br/>
 ✅ Works in Rust<br/>
 ？ Needs Analysis<br/>
-*blank* No C++ Overloads<br/>
+_blank_ No C++ Overloads<br/>
 
-| C++ Standard Library Class | Constructors | Accessors | Modifiers  | Transforms |
-| :------------------------- | :----------- | :-------- | :--------- | :--------- |
-| *Free Functions*           | Constructors | Accessors | Modifiers  | Transforms |
-| TODO                       |              | ？        |  ？        | ？         |
-| *Non-Template Classes*     | Constructors | Accessors | Modifiers  | Transforms |
-| TODO                       | ？           | ？        |  ？        | ？         |
-| *Template Classes*         | Constructors | Accessors | Modifiers  | Transforms |
-| [array]                    | 🌗⛔⚙️[^ac]  | 🌗⚙️[^aa] |            |            |
-| [forward_list]             | ✅           | 🌗⚙️[^1]  | 🌗⚙️？[^2] | ✅         |
-| [hash]                     | ✅           | ✅        |            |           |
-| [list]                     | ✅           | 🌗⚙️[^la] | 🌗[^lm]    | ✅         |
-| [multimap]                 | ✅           | 🌗⚙️？[^ma] | 🌗？[^mm] |            |
-| [priority_queue]           | ✅           |           | ✅         |            |
-| [stack]                    | ✅           | ⚙️[^6]  | ？         |            |
-| [time_point]               | ✅           | ✅               |               | ✅           |
-| [u32string_view]           | 🌗⚙️⛔[^uc]   | 🌗[^ua]    |          |            |
-| [unordered_map]            | ✅           | 🌗⚙️[^5]  | 🌗⚙️       |          |
-| [unordered_multiset]       | ✅           | ✅⚙️[^3]  | ✅         | ？[^4]     |
-| [vector]                   | 🌗⛔[^7]     | ⚙️？[^8]  | 🌗？[^9]   | ？[^10]     |
+| C++ Standard Library Class | Constructors | Accessors   | Modifiers  | Transforms |
+| :------------------------- | :----------- | :---------- | :--------- | :--------- |
+| _Free Functions_           | Constructors | Accessors   | Modifiers  | Transforms |
+| TODO                       |              | ？          | ？         | ？         |
+| _Non-Template Classes_     | Constructors | Accessors   | Modifiers  | Transforms |
+| TODO                       | ？           | ？          | ？         | ？         |
+| _Template Classes_         | Constructors | Accessors   | Modifiers  | Transforms |
+| [array]                    | 🌗⛔⚙️[^ac]  | 🌗⚙️[^aa]   |            |            |
+| [forward_list]             | ✅           | 🌗⚙️[^1]    | 🌗⚙️？[^2] | ✅         |
+| [hash]                     | ✅           | ✅          |            |            |
+| [list]                     | ✅           | 🌗⚙️[^la]   | 🌗[^lm]    | ✅         |
+| [multimap]                 | ✅           | 🌗⚙️？[^ma] | 🌗？[^mm]  |            |
+| [priority_queue]           | ✅           |             | ✅         |            |
+| [stack]                    | ✅           | ⚙️[^6]      | ？         |            |
+| [time_point]               | ✅           | ✅          |            | ✅         |
+| [u32string_view]           | 🌗⚙️⛔[^uc]  | 🌗[^ua]     |            |            |
+| [unordered_map]            | ✅           | 🌗⚙️[^5]    | 🌗⚙️       |            |
+| [unordered_multiset]       | ✅           | ✅⚙️[^3]    | ✅         | ？[^4]     |
+| [vector]                   | 🌗⛔[^7]     | ⚙️？[^8]    | 🌗？[^9]   | ？[^10]    |
 
 Constructors: Create an instance of the class, called as `Class::Class(...)`<br/>
 Accessors: Get information about the class, called as `instance->get(...)`<br/>
@@ -60,24 +59,39 @@ Transforms: Rearrange the items in a list class, called as `instance->sort(...)`
 [vector-failures]: cpp-overload-test/examples/stdcpp-vector.rs
 [vector-diagnostics]: cpp-overload-test/examples/stdcpp-vector.stderr
 
-[^ac]: A wrapper type must be provided for each array size, since the macro fails to retain const
+[^ac]:
+    A wrapper type must be provided for each array size, since the macro fails to retain const
     generics. As both C++ default-initialisation and value-initialisation take no arguments, only
     value-initialisation is supported.
-[^aa]: The Rust `get` takes the index as a tag type argument, with one overload for each index.
+
+[^aa]:
+    The Rust `get` takes the index as a tag type argument, with one overload for each index.
     The overloads that return a reference require `'static` lifetimes, since the macro eliminates
     lifetimes. `at`, `front`, and the other accessors which differ only in being `const` cannot
     overload on `self`.
+
 [^1]: Rust and C++ iterators have different semantics, using adapter types is an ergonomic workaround.
+
 [^2]: `insert_after` and `splice_after` still need to be analysed.
+
 [^la]: `front`/`back` have the same `&self`/`&mut self` problem as `forward_list`, see the failing `back` overload in [stdcpp-list.rs].
+
 [^lm]: `insert`, `erase` and `splice` all work, but iterator positions can't borrow the list (otherwise you couldn't insert while holding one), so Rust can't check that an iterator belongs to the list it's used on.
+
 [^ma]: `lower_bound`, `upper_bound`, `equal_range` and `at` still need to be analysed.
+
 [^mm]: `erase(key)` and `erase(pos)` conflict unless the iterator is a distinct type. `emplace` and `extract` still need to be analysed.
+
 [^3]: The overload macro can't overload on `&self` vs `&mut self`, which limits representing some accessor overloads.
+
 [^4]: `extract`, `merge`, and `erase_if` still need analysis. These are C++17/C++20 node handle and non-member function overloads.
+
 [^5]: `find` and `max_load_factor` use associated functions instead of methods due to macro limitations with `&self` vs `&mut self`.
+
 [^uc]: All six constructors are wrapped, but iterator/range templates require concrete Rust types; views are limited to `'static` data, and the iterator-pair/pointer-count signature conflict requires a workaround (see example file).
+
 [^ua]: `compare`, `find`, and `starts_with` are wrapped; C++ default arguments and null-terminated strings require ergonomic workarounds, while some equivalent overloads were skipped under the 'Equivalences & Supersets' rule.
+
 [^6]: `top` overloads differ only by `const` (`T& top()` and `const T& top() const`) , `&self` vs `&mut self` in Rust, which the overload macro can't represent.
 
 [^7]:
@@ -145,7 +159,7 @@ a strategy which could be adopted in Rust APIs. But in some cases, the Rust over
 
 [cpp-tag-arg]: https://en.cppreference.com/cpp/container/forward_list/forward_list
 [cpp-tag-type]: https://en.cppreference.com/cpp/ranges/from_range
-[rust-no-disambig]:  https://github.com/rustfoundation/overloading-macros/blob/52c3f3aa5e4e6f11d71d2d832fce733f00d0b087/cpp-overload-test/src/stdcpp/forward_list.rs#L89
+[rust-no-disambig]: https://github.com/rustfoundation/overloading-macros/blob/52c3f3aa5e4e6f11d71d2d832fce733f00d0b087/cpp-overload-test/src/stdcpp/forward_list.rs#L89
 
 ### Scope
 
