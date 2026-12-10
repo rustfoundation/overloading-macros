@@ -27,7 +27,7 @@ jobs:
           # Use the same components in every step for caching
           components: cargo,clippy,rustfmt
       - name: Build each Rust crate
-        run: cargo build --all-targets --all-features
+        run: scripts/check.sh build-rust
 
   test-rust:
     name: 2. Test Rust crates
@@ -41,11 +41,9 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Test each Rust crate
-        run: |
-            cargo test --all-targets --all-features
-            cargo test --doc --all-features
+        run: scripts/check.sh test-rust
 
-  run:
+  run-rust:
     name: 3. Run Rust overload-test binaries
     runs-on: ubuntu-latest
     needs:
@@ -57,13 +55,7 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Run Rust overload-test binaries
-        # Find all test crate binaries, extract the basename (no directories or extensions),
-        # then run them one at a time with cargo.
-        # There is no default-run binary set in Cargo.toml.
-        run: |
-          find splat-overload-test/src/bin -name "*.rs" | \
-              sed 's|.*/\([^/]*\).rs|\1|g' | \
-              xargs --max-args=1 cargo run --all-features --bin
+        run: scripts/check.sh run-rust
 
   clippy-rust:
     name: 4. Clippy lints on Rust crates
@@ -75,7 +67,7 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Run clippy on Rust crates
-        run: cargo clippy --all-targets --all-features -- --deny warnings
+        run: scripts/check.sh clippy-rust
 
   doc-rust:
     name: 5. Doc lints on Rust crates
@@ -87,7 +79,7 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Run doc checks on Rust crates
-        run: cargo doc --all-features
+        run: scripts/check.sh doc-rust
 
   fmt-rust:
     name: 6. Code format on Rust crates
@@ -99,7 +91,7 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Run rustfmt checks on crates
-        run: cargo fmt --all -- --check
+        run: scripts/check.sh fmt-rust
 
   publish-dry-run:
     name: 7. Dry run publishing
@@ -113,7 +105,7 @@ jobs:
           toolchain: nightly
           components: cargo,clippy,rustfmt
       - name: Dry run publishing
-        run: cargo publish --dry-run
+        run: scripts/check.sh publish-dry-run
 
   diagnostics-rust:
     name: 8. Diagnostics tests on Rust crates
@@ -132,31 +124,7 @@ jobs:
         # and disable color output.
         # Or just do `cargo build --package splat-overload-diagnostics --bin NAME > splat-overload-diagnostics/src/bin/NAME.stderr 2>&1`
         # and delete the cargo Updating/Download*/Compiling logs.
-        # FIXME: turn this into a script so we can run it locally.
-        run: |
-            cargo fmt --package splat-overload-diagnostics -- --check
-            export CARGO_TERM_COLOR=never
-            set -o pipefail
-            TEST_NAMES=$(find splat-overload-diagnostics/src/bin -name "*.rs" | \
-                sed 's|.*/\([^/]*\).rs|\1|g' )
-            echo "testing failure diagnostics: $TEST_NAMES"
-            for test_name in $TEST_NAMES; do
-                echo "testing failure diagnostics: $test_name"
-                # We expect cargo to fail, so don't exit the shell when it does
-                set +e
-                # Ignore build progress, if it's cached then the built crates change
-                cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
-                    grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
-                    > "/tmp/$test_name.stderr"
-                CARGO_EXIT_CODE=$?
-                set -e
-                if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
-                    echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
-                    exit 1
-                fi
-                echo "comparing diagnostics for: $test_name"
-                diff --unified=5 "splat-overload-diagnostics/src/bin/$test_name.stderr" /tmp/"$test_name.stderr"
-            done
+        run: scripts/check.sh diagnostics-rust
 
   cpp-overload-test-ok:
     name: 9. Check C++ overloads
@@ -171,22 +139,10 @@ jobs:
           toolchain: nightly
           # Use the same components in every step for caching
           components: cargo,clippy,rustfmt
-      # FIXME: turn this into a script so contributors can run it locally.
       - name: Check C++ overload ok cases
-        run: |
-            echo "Checking the crate library builds on a newer platform:"
-            cargo build --all-targets --all-features
-            cargo clippy --all-targets --all-features -- --deny warnings
-            cargo test --all-targets --all-features
-            cargo test --doc --all-features
-            echo "Checking the C++ overload test crate builds:"
-            cargo build --all-features --package cpp-overload-test --lib
-            cargo clippy --all-features --package cpp-overload-test -- --deny warnings
-            cargo test --all-features --package cpp-overload-test --lib
-            cargo test --doc --all-features --package cpp-overload-test
-            cargo fmt --package cpp-overload-test -- --check
+        run: scripts/check.sh cpp-overload-test-ok
       - name: Check changed cpp! code is rebuilt
-        run: bash cpp-overload-test/rerun-check.sh
+        run: scripts/check.sh rerun-check
 
   cpp-overload-test-fail:
     name: 10. Must-fail C++ overloads
@@ -206,31 +162,7 @@ jobs:
         # and disable color output.
         # Or just do `cargo build --package cpp-overload-test --example NAME > cpp-overload-test/examples/NAME.stderr 2>&1`
         # and delete the cargo Updating/Download*/Compiling logs.
-        # FIXME: turn this into a script so contributors can run it locally.
-        run: |
-            echo "Checking must-fail example builds:"
-            export CARGO_TERM_COLOR=never
-            set -o pipefail
-            TEST_NAMES=$(find cpp-overload-test/examples -name "*.rs" | \
-                sed 's|.*/\([^/]*\).rs|\1|g' )
-            echo "testing incompatible overloads: $TEST_NAMES"
-            for test_name in $TEST_NAMES; do
-                echo "testing incompatible overloads: $test_name"
-                # We expect cargo to fail, so don't exit the shell when it does
-                set +e
-                # Ignore build progress, if it's cached then the built crates change
-                cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
-                    grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
-                    > "/tmp/$test_name.stderr"
-                CARGO_EXIT_CODE=$?
-                set -e
-                if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
-                    echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
-                    exit 1
-                fi
-                echo "comparing incompatible overload diagnostics for: $test_name"
-                diff --unified=5 "cpp-overload-test/examples/$test_name.stderr" /tmp/"$test_name.stderr"
-            done
+        run: scripts/check.sh cpp-overload-test-fail
 
   markdown-lint:
     name: 11. Lint Markdown files
@@ -239,9 +171,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Run markdownlint-cli
-        uses: nosborn/github-action-markdown-cli@508d6cefd8f0cc99eab5d2d4685b1d5f470042c1 # v3.5.0
-        with:
-          files: "**.md"
+        run: scripts/check.sh markdown-lint
 
   markdown-style:
     name: 12. Check Markdown style
@@ -250,8 +180,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Run prettier on Markdown files
-        # The version available on macOS homebrew
-        run: npx --yes prettier@3.9.6 --check **/*.md
+        run: scripts/check.sh markdown-style
 
   all:
     name: All checks
@@ -262,7 +191,7 @@ jobs:
     needs:
       - build-rust
       - test-rust
-      - run
+      - run-rust
       - clippy-rust
       - doc-rust
       - fmt-rust
@@ -279,7 +208,7 @@ jobs:
           echo "Checking other jobs..."
           [[ "${{ needs.build-rust.result }}" == "success" ]] || exit 1
           [[ "${{ needs.test-rust.result }}" == "success" ]] || exit 1
-          [[ "${{ needs.run.result }}" == "success" ]] || exit 1
+          [[ "${{ needs.run-rust.result }}" == "success" ]] || exit 1
           [[ "${{ needs.clippy-rust.result }}" == "success" ]] || exit 1
           [[ "${{ needs.doc-rust.result }}" == "success" ]] || exit 1
           [[ "${{ needs.fmt-rust.result }}" == "success" ]] || exit 1
