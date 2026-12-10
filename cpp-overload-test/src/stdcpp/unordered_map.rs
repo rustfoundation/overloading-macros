@@ -719,8 +719,10 @@ pub fn test_unordered_map_accessors() {
     assert!(map.is_end_mut(&missing_mut));
 
     assert_eq!(StdUnorderedMap::max_load_factor(&map), 1.0);
-    StdUnorderedMap::max_load_factor(&mut map, 0.5);
-    assert_eq!(StdUnorderedMap::max_load_factor(&map), 0.5);
+    // LLVM's C++ standard library refuses to reduce the current load factor:
+    // <https://github.com/llvm/llvm-project/blob/73108ca723b15bcc500df467e374eda0747fbbf8/libcxx/include/__hash_table#L996>
+    StdUnorderedMap::max_load_factor(&mut map, 1.1);
+    assert_eq!(StdUnorderedMap::max_load_factor(&map), 1.1);
 }
 
 /// Check that the expected Rust and C++ `insert(...)` overloads are called.
