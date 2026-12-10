@@ -121,12 +121,13 @@ for cmd in "$@"; do
       ;;
 
     markdown-lint)
-      npx --yes markdownlint-cli@0.43.0 '**.md'
+      # FIXME: later versions cause a lot of line length and inline HTML warnings.
+      # We can fix these eventually, but they're not urgent at all.
+      npx --yes markdownlint-cli@0.48.0 '**.md'
       ;;
 
     markdown-style)
-      # The version available on macOS homebrew
-      npx --yes prettier@3.9.6 --check '**/*.md'
+      npx --yes prettier@3.9.10 --check '**/*.md'
       ;;
 
     # ADDING NEW CHECKS:
