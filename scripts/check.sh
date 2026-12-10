@@ -43,10 +43,8 @@ for cmd in "$@"; do
       ;;
 
     diagnostics-rust)
-      cargo fmt --package splat-overload-diagnostics -- --check
+      "$0" fmt-rust
       export CARGO_TERM_COLOR=never
-      # FIXME: redundant
-      set -o pipefail
       TEST_NAMES=$(find splat-overload-diagnostics/src/bin -name '*.rs' | \
         sed 's|.*/\([^/]*\).rs|\1|g' )
       echo "testing failure diagnostics: $TEST_NAMES"
@@ -71,17 +69,16 @@ for cmd in "$@"; do
     
     # Needs C++23 standard library features.
     cpp-overload-test-ok)
-      echo 'Checking the crate library builds on a newer platform:'
-      cargo build --all-targets --all-features
-      cargo clippy --all-targets --all-features -- --deny warnings
-      cargo test --all-targets --all-features
-      cargo test --doc --all-features
+      echo 'Checking the crate library works on a newer platform:'
+      "$0" build-rust
+      "$0" clippy-rust
+      "$0" test-rust
+      "$0" run-rust
       echo 'Checking the C++ overload test crate builds:'
       cargo build --all-features --package cpp-overload-test --lib
       cargo clippy --all-features --package cpp-overload-test -- --deny warnings
       cargo test --all-features --package cpp-overload-test --lib
       cargo test --doc --all-features --package cpp-overload-test
-      cargo fmt --package cpp-overload-test -- --check
       ;;
 
     rerun-check)
@@ -92,7 +89,6 @@ for cmd in "$@"; do
     cpp-overload-test-fail)
       echo "Checking must-fail example builds:"
       export CARGO_TERM_COLOR=never
-      set -o pipefail
       TEST_NAMES=$(find cpp-overload-test/examples -name '*.rs' | \
         sed 's|.*/\([^/]*\).rs|\1|g' )
       echo "testing incompatible overloads: $TEST_NAMES"
