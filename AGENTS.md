@@ -218,18 +218,16 @@ follows:
 
 [llm-writing]: https://rustc-dev-guide.rust-lang.org/llm-guidance/writing.html
 
-- Tests: [running tests] and [adding tests]
-- Formatting or markdown lints: [formatting and markdown lints]
+- Tests: add tests at the bottom of each file, then [run all tests]
+- Formatting or markdown lints[^fmt]
 - Repository layout: [repository layout]
 - Pull requests and review: [contribution process]
 
-<!-- TODO: replace issue link with PR template -->
-
-[running tests]: .github/workflows/check.yml
-[adding tests]: https://github.com/rustfoundation/overloading-macros/issues/19
-[formatting and markdown lints]: .github/workflows/check.yml
-[repository layout]: https://github.com/rustfoundation/overloading-macros/issues/19
+[run all tests]: scripts/check.sh
+[repository layout]: README.md
 [contribution process]: CONTRIBUTING.md
+
+[^fmt]: scripts/check.sh rust-fmt markdown-lint markdown-style
 
 `cargo` is the build tool for this repository. Always use `--package` to select a
 specific crate, as some crates are meant to fail compilation.
