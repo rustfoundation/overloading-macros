@@ -177,9 +177,10 @@ jobs:
       - name: Run prettier on Markdown files
         run: scripts/check.sh markdown-style
 
-  # This is redundant, but it makes sure we don't miss any new checks.
+  # This is mostly redundant, but it makes sure we don't miss any new checks, and it checks for
+  # accidental file changes.
   check-sh-all:
-    name: 13. Run check.sh all checks
+    name: 13. Run all check.sh checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -187,8 +188,22 @@ jobs:
         with:
           toolchain: nightly
           components: cargo,clippy,rustfmt
-      - name: Run `check.sh all`
-        run: scripts/check.sh all
+      - name: Run `check.sh all empty-diff`
+        run: scripts/check.sh all empty-diff
+
+  # Blessing in CI tests the blessing commands work, checks if external tooling/compiler changes
+  # have changed the output, and tests for unstable outputs.
+  check-sh-bless:
+    name: 14. Bless all check.sh checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          toolchain: nightly
+          components: cargo,clippy,rustfmt
+      - name: Run `check.sh --bless all empty-diff`
+        run: scripts/check.sh --bless all empty-diff
 
   all:
     name: All checks
@@ -210,6 +225,7 @@ jobs:
       - markdown-lint
       - markdown-style
       - check-sh-all
+      - check-sh-bless
     steps:
       - name: Fail if any other job failed
         # Every job status needs to be checked here, because `always()` stops failures from propagating automatically
@@ -228,3 +244,4 @@ jobs:
           [[ "${{ needs.markdown-lint.result }}" == "success" ]] || exit 1
           [[ "${{ needs.markdown-style.result }}" == "success" ]] || exit 1
           [[ "${{ needs.check-sh-all.result }}" == "success" ]] || exit 1
+          [[ "${{ needs.check-sh-bless.result }}" == "success" ]] || exit 1
