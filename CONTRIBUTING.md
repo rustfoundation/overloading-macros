@@ -41,7 +41,8 @@ repeatedly or severely break these policies may be banned.
 ### Issues
 
 Do you just want to file an issue for the project? Please do so in GitHub under
-the `Issues` tab.
+the [Issues tab][issues].
 
 [ip-policy]: https://foundation.rust-lang.org/policies/intellectual-property-policy/
 [pull-requests]: https://help.github.com/articles/about-pull-requests/
+[issues]: https://github.com/rustfoundation/overloading-macros/issues
