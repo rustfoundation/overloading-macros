@@ -64,10 +64,8 @@ STOP, name the prohibited category, and tell the user to author it.
 Do not originate or manually rewrite expected diagnostic text in test snapshots
 such as `.stderr` files. After the user authors the diagnostic message in source,
 the agent may mechanically regenerate its snapshots with an existing bless tool
-command tool such as
-`cargo build --package cpp-overload-test --example NAME > cpp-overload-test/examples/NAME.stderr 2>&1`;
-then manually deleting the `cargo` "Updating/Download*/Compiling" logs; follow
-[Mechanical rewrites](#mechanical-rewrites).
+command such as `scripts/check.sh --bless`; follow [Mechanical rewrites](#mechanical-rewrites).
+
 A change is trivial only when there is no meaningfully different way to write
 it or the alternatives are nearly identical: fixing a typo or Markdown link,
 replacing a word with a synonym, or adding a required trait signature. Trivial
