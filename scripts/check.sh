@@ -60,6 +60,9 @@ for cmd in "$@"; do
       ;;
 
     clippy-rust)
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        cargo clippy --fix --all-targets --all-features
+      fi
       cargo clippy --all-targets --all-features -- --deny warnings
       ;;
 
@@ -68,6 +71,9 @@ for cmd in "$@"; do
       ;;
 
     fmt-rust)
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        cargo fmt --all
+      fi
       cargo fmt --all -- --check
       ;;
 
@@ -149,12 +155,18 @@ for cmd in "$@"; do
       ;;
 
     markdown-lint)
-      # FIXME: later versions cause a lot of line length and inline HTML warnings.
+      # FIXME: later markdownlint-cli versions cause a lot of line length and inline HTML warnings.
       # We can fix these eventually, but they're not urgent at all.
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        npx --yes markdownlint-cli@0.48.0 --fix '**.md'
+      fi
       npx --yes markdownlint-cli@0.48.0 '**.md'
       ;;
 
     markdown-style)
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        npx --yes prettier@3.9.10 --write '**/*.md'
+      fi
       npx --yes prettier@3.9.10 --check '**/*.md'
       ;;
 
