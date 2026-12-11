@@ -103,9 +103,18 @@ for cmd in "$@"; do
           echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
           exit 1
         fi
-        echo "comparing diagnostics for: $test_name"
-        diff --unified=5 "splat-overload-diagnostics/src/bin/$test_name.stderr" /tmp/"$test_name.stderr"
+        if [[ $CHECK_BLESS == 'true' ]]; then
+          echo "blessing diagnostics for: $test_name"
+          cp "/tmp/$test_name.stderr" "splat-overload-diagnostics/src/bin/$test_name.stderr"
+        else
+          echo "comparing diagnostics for: $test_name"
+          diff --unified=5 "splat-overload-diagnostics/src/bin/$test_name.stderr" /tmp/"$test_name.stderr"
+        fi
       done
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        # Disable CHECK_BLESS in this specific recursive call.
+        CHECK_BLESS=false "$0" diagnostics-rust
+      fi
       ;;
     
     # Needs C++23 standard library features.
@@ -149,9 +158,18 @@ for cmd in "$@"; do
           echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
           exit 1
         fi
-        echo "comparing incompatible overload diagnostics for: $test_name"
-        diff --unified=5 "cpp-overload-test/examples/$test_name.stderr" /tmp/"$test_name.stderr"
+        if [[ $CHECK_BLESS == 'true' ]]; then
+          echo "blessing incompatible overload diagnostics for: $test_name"
+          cp "/tmp/$test_name.stderr" "cpp-overload-test/examples/$test_name.stderr"
+        else
+          echo "comparing incompatible overload diagnostics for: $test_name"
+          diff --unified=5 "cpp-overload-test/examples/$test_name.stderr" /tmp/"$test_name.stderr"
+        fi
       done
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        # Disable CHECK_BLESS in this specific recursive call.
+        CHECK_BLESS=false "$0" cpp-overload-test-fail
+      fi
       ;;
 
     markdown-lint)
