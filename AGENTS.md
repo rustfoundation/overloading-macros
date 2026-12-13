@@ -192,15 +192,14 @@ direct LLM rewriting is discouraged and ask before proceeding.
 
 [LLM guidance]: https://rustc-dev-guide.rust-lang.org/llm-guidance.html
 
-For Rust formatting, use `cargo fmt --all`; do not invoke `rustfmt` directly.
-For example, if markdownlint can perform the rewrite, run `markdownlint --fix` instead
-of reproducing its edits manually.
+Do not invoke `cargo fmt --all`, `rustfmt`, or `markdownlint` directly, or reproduce
+their edits manually. Instead, run the bless command[^fmt] for automatic formatting.
 
 Before regenerating snapshots containing human-facing text:
 
 1. Confirm the user already authored the new prose in source.
 2. Run the focused test without blessing, and observe the expected mismatch.
-3. Run the repository's existing bless command.
+3. Run the repository's existing bless command: [run and bless all tests]
 4. Inspect the generated diff. Do not manually repair or add prose; if the tool
    produced unexpected human-facing text, STOP and report it to the user.
 
@@ -216,16 +215,16 @@ follows:
 
 [llm-writing]: https://rustc-dev-guide.rust-lang.org/llm-guidance/writing.html
 
-- Tests: add tests at the bottom of each file, then [run all tests]
-- Formatting or markdown lints[^fmt]
+- Tests: add tests at the bottom of each file, then [run and bless all tests] and commit any changes
+- Formatting or markdown lints[^fmt] to automatically update the formatting, then commit any changes
 - Repository layout: [repository layout]
 - Pull requests and review: [contribution process]
 
-[run all tests]: scripts/check.sh
+[run and bless all tests]: scripts/check.sh --bless
 [repository layout]: README.md
 [contribution process]: CONTRIBUTING.md
 
-[^fmt]: scripts/check.sh rust-fmt markdown-lint markdown-style
+[^fmt]: scripts/check.sh --bless fmt-rust markdown-lint markdown-style
 
 `cargo` is the build tool for this repository. Always use `--package` to select a
 specific crate, as some crates are meant to fail compilation.
