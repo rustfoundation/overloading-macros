@@ -61,7 +61,7 @@ for cmd in "$@"; do
 
     clippy-rust)
       if [[ $CHECK_BLESS == 'true' ]]; then
-        cargo clippy --fix --all-targets --all-features
+        cargo clippy --fix --allow-dirty --all-targets --all-features
       fi
       cargo clippy --all-targets --all-features -- --deny warnings
       ;;
