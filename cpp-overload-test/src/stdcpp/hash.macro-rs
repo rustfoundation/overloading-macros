@@ -1,0 +1,12 @@
+pub mod hash {
+    //! Test that C++ template specialisations for [std::hash][hash] can be successfully used from Rust.
+    //! There are no overloads for this class, the class is used via its first template parameter.
+    //!
+    //! [hash]: https://en.cppreference.com/cpp/utility/hash
+    use cpp::cpp;
+    use std::ffi::c_size_t;
+    /// The same type as `KeyCpp`, but in Rust.
+    type KeyRust = std::ffi::c_int;
+    /// An ABI-compatible Rust function type for `HashFnCpp`.
+    pub type HashFnRust = extern "C" fn(&KeyRust) -> c_size_t;
+}

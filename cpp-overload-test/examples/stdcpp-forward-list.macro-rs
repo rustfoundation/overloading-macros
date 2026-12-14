@@ -1,0 +1,192 @@
+#![feature(prelude_import)]
+//! Test C++ [std::forward_list][forward_list] overloads that can't be represented in Rust, and record the macro diagnostics.
+//! Error output is in [stdcpp-forward-list.stderr].
+//! Working overloads are in [forward_list.rs].
+//!
+//! [forward_list]: https://en.cppreference.com/cpp/container/forward_list
+//! [stdcpp-forward-list.stderr]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/examples/stdcpp-forward-list.stderr
+//! [forward_list.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/forward_list.rs
+//!
+//! The `cpp!` macro doesn't work here, because of technical limitations it can only run one build
+//! per crate. (Examples and binaries are built separately from `lib.rs`.)
+//! To add C++ code here, use /* ... */ code comment blocks, or just skip it.
+//!
+//! ### Potential Resolutions
+//!
+//! There isn't a clear equivalent of list initializers in Rust, so if we decided the initializer
+//! list overloads were inexpressible in Rust, all overloads would be compatible. (And initializer
+//! lists could be supported using the slice or iterator overloads.)
+#![feature(splat, tuple_trait, c_size_t)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+use std::ffi::c_size_t;
+/// A wrapper struct to hold the returned C++ pointer, with the `T` fake generic type.
+/// We also fake the C++ list pointer with a Rust vector to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdForwardListT(Vec<T>);
+/// Workaround for missing generic support in the `overload!` macro.
+type T = std::ffi::c_size_t;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewArgs<StdForwardListT> for (c_size_t,) {
+    type Output = StdForwardListT;
+    fn call(self) -> Self::Output {
+        let _count = self.0;
+        StdForwardListT::__new_impl_0(_count)
+    }
+}
+impl NewArgs<StdForwardListT> for (c_size_t, T) {
+    type Output = StdForwardListT;
+    fn call(self) -> Self::Output {
+        let _count = self.0;
+        let _value = self.1;
+        StdForwardListT::__new_impl_1(_count, _value)
+    }
+}
+impl NewArgs<StdForwardListT> for (T,) {
+    type Output = StdForwardListT;
+    fn call(self) -> Self::Output {
+        let _value = self.0;
+        StdForwardListT::__new_impl_2(_value)
+    }
+}
+impl NewArgs<StdForwardListT> for (T, T) {
+    type Output = StdForwardListT;
+    fn call(self) -> Self::Output {
+        let _a = self.0;
+        let _b = self.1;
+        StdForwardListT::__new_impl_3(_a, _b)
+    }
+}
+impl StdForwardListT {
+    fn __new_impl_0(_count: c_size_t) -> StdForwardListT {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_1(_count: c_size_t, _value: T) -> StdForwardListT {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_2(_value: T) -> StdForwardListT {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_3(_a: T, _b: T) -> StdForwardListT {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn new<T: NewArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+/// A wrapper struct to hold the returned C++ pointer, with the `U` fake generic type.
+/// We also fake the C++ list pointer with a Rust vector to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdForwardListU(Vec<U>);
+/// Workaround for missing generic support in the `overload!` macro.
+type U = StdForwardListU;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewerArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewerArgs<StdForwardListU> for (&StdForwardListU,) {
+    type Output = StdForwardListU;
+    fn call(self) -> Self::Output {
+        let _other = self.0;
+        StdForwardListU::__newer_impl_0(_other)
+    }
+}
+impl NewerArgs<StdForwardListU> for (&mut StdForwardListU,) {
+    type Output = StdForwardListU;
+    fn call(self) -> Self::Output {
+        let _other = self.0;
+        StdForwardListU::__newer_impl_1(_other)
+    }
+}
+impl NewerArgs<StdForwardListU> for (U,) {
+    type Output = StdForwardListU;
+    fn call(self) -> Self::Output {
+        let _a = self.0;
+        StdForwardListU::__newer_impl_2(_a)
+    }
+}
+impl StdForwardListU {
+    fn __newer_impl_0(_other: &StdForwardListU) -> StdForwardListU {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __newer_impl_1(_other: &mut StdForwardListU) -> StdForwardListU {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __newer_impl_2(_a: U) -> StdForwardListU {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn newer<T: NewerArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+/// A wrapper struct to hold the returned C++ pointer, with the `V` fake generic type.
+/// We also fake the C++ list pointer with a Rust vector to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdForwardListV(Vec<V>);
+/// Workaround for missing generic support in the `overload!` macro.
+/// Currently this type alias fails compilation very early due to cycle checking, but with
+/// generics the *possibility* of an identical impl existing is enough to make compilation fail,
+/// even if it can't be implemented in practice.
+type V = Box<dyn Iterator<Item = VCycleBreaker>>;
+type VCycleBreaker = ();
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewestArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewestArgs<StdForwardListV> for (&mut dyn Iterator<Item = V>,) {
+    type Output = StdForwardListV;
+    fn call(self) -> Self::Output {
+        let _iter = self.0;
+        StdForwardListV::__newest_impl_0(_iter)
+    }
+}
+impl NewestArgs<StdForwardListV> for (V,) {
+    type Output = StdForwardListV;
+    fn call(self) -> Self::Output {
+        let _a = self.0;
+        StdForwardListV::__newest_impl_1(_a)
+    }
+}
+impl StdForwardListV {
+    fn __newest_impl_0(_iter: &mut dyn Iterator<Item = V>) -> StdForwardListV {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __newest_impl_1(_a: V) -> StdForwardListV {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn newest<T: NewestArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+/// A wrapper struct to hold the returned C++ pointer, with the `W` fake generic type.
+/// We also fake the C++ list pointer with a Rust vector to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdForwardListW(Vec<W>);
+/// Workaround for missing generic support in the `overload!` macro.
+type W = std::ffi::c_int;
+pub fn main() {}

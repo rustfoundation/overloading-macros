@@ -1,0 +1,106 @@
+#![feature(prelude_import)]
+//! Test C++ [std::array][array] overloads that can't be represented in Rust, and record the macro diagnostics.
+//! Error output is in [stdcpp-array.stderr].
+//! Working overloads are in [array.rs].
+//!
+//! [array]: https://en.cppreference.com/cpp/container/array
+//! [stdcpp-array.stderr]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/examples/stdcpp-array.stderr
+//! [array.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/array.rs
+//!
+//! The `cpp!` macro doesn't work here, because of technical limitations it can only run one build
+//! per crate. (Examples and binaries are built separately from `lib.rs`.)
+//! To add C++ code here, use /* ... */ code comment blocks, or just skip it.
+//!
+//! `std::array`'s modifiers, `fill` and `swap`, aren't overloaded, so they have no failing
+//! overloads.
+//!
+//! ### Inexpressible Overloads
+//!
+//! C++ has two ways to create an array with no arguments. `std::array<int, 3> a;` leaves the `int`
+//! elements uninitialized, and `std::array<int, 3> a{};` sets them to zero. C++ chooses between
+//! them using syntax, not their argument types, so Rust overloads can only represent one of them.
+//!
+//! C++ class template argument deduction (CTAD) lets `std::array a{1, 2, 3};` work out `N` from
+//! the number of initializers. A Rust associated function like `new` belongs to one concrete type,
+//! so it can't pick `N`. A free function overload set could return a different array size for each
+//! argument count, but until the macro supports const generics, each size needs its own wrapper
+//! type.
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+/// Workaround for missing generic support in the `overload!` macro.
+type T = std::ffi::c_int;
+/// A wrapper struct to hold the C++ array, with the `T` fake generic type and a real const
+/// generic size. We fake the C++ array pointer with a Rust array to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdArrayN<const N: usize>([T; N]);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewArgs<StdArrayN> for () {
+    type Output = StdArrayN<N>;
+    fn call(self) -> Self::Output {
+        StdArrayN::__new_impl_0()
+    }
+}
+impl NewArgs<StdArrayN> for (T,) {
+    type Output = StdArrayN<N>;
+    fn call(self) -> Self::Output {
+        let _a = self.0;
+        StdArrayN::__new_impl_1(_a)
+    }
+}
+impl StdArrayN {
+    fn __new_impl_0() -> StdArrayN<N> {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_1(_a: T) -> StdArrayN<N> {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn new<T: NewArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+/// A wrapper struct to hold the C++ `std::array<int, 3>`, with the `T` fake generic type.
+/// We fake the C++ array pointer with a Rust array to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdArray3([T; 3]);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait GetArgs: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl GetArgs for (&'static mut StdArray3,) {
+    type Output = &'static mut T;
+    fn call(self) -> Self::Output {
+        let array = self.0;
+        { &mut array.0[I] }
+    }
+}
+impl GetArgs for (&'static StdArray3,) {
+    type Output = &'static T;
+    fn call(self) -> Self::Output {
+        let array = self.0;
+        { &array.0[I] }
+    }
+}
+fn get<T: GetArgs>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
+pub fn main() {}

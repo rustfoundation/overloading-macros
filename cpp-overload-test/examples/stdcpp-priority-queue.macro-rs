@@ -1,0 +1,95 @@
+#![feature(prelude_import)]
+//! Test C++ `std::priority_queue` overloads that can't be represented in Rust, and record the
+//! macro diagnostics. Working overloads are in `cpp-overload-test/src/stdcpp/priority_queue.rs`.
+//!
+//! ### Incompatibilities
+//!
+//! `overload!` doesn't support generic type parameters, so the iterator-pair constructor and the
+//! generic `emplace` fail with E0425.
+//!
+//! ### Workarounds
+//!
+//! Use concrete types, as in `priority_queue.rs`: `&mut dyn Iterator` (callers need a cast), and
+//! zero or one `int` arguments for `emplace`.
+#![feature(splat, tuple_trait, c_size_t)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+use std::ffi::c_int;
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdPriorityQueueIter(Vec<c_int>);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewArgs<StdPriorityQueueIter> for () {
+    type Output = StdPriorityQueueIter;
+    fn call(self) -> Self::Output {
+        StdPriorityQueueIter::__new_impl_0()
+    }
+}
+impl NewArgs<StdPriorityQueueIter> for (I, I) {
+    type Output = StdPriorityQueueIter;
+    fn call(self) -> Self::Output {
+        let _first = self.0;
+        let _last = self.1;
+        StdPriorityQueueIter::__new_impl_1(_first, _last)
+    }
+}
+impl StdPriorityQueueIter {
+    fn __new_impl_0() -> StdPriorityQueueIter {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_1(_first: I, _last: I) -> StdPriorityQueueIter {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn new<T: NewArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdPriorityQueueEmplace(Vec<c_int>);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait EmplaceArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &mut R) -> Self::Output;
+}
+impl EmplaceArgs<StdPriorityQueueEmplace> for () {
+    type Output = ();
+    fn call(self, this: &mut StdPriorityQueueEmplace) -> Self::Output {
+        this.__emplace_impl_0()
+    }
+}
+impl EmplaceArgs<StdPriorityQueueEmplace> for (A,) {
+    type Output = ();
+    fn call(self, this: &mut StdPriorityQueueEmplace) -> Self::Output {
+        let _a = self.0;
+        this.__emplace_impl_1(_a)
+    }
+}
+impl StdPriorityQueueEmplace {
+    fn __emplace_impl_0(&mut self) -> () {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __emplace_impl_1(&mut self, _a: A) -> () {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn emplace<T: EmplaceArgs<Self>>(&mut self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+pub fn main() {}

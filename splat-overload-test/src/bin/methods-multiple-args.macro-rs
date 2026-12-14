@@ -1,0 +1,61 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Calculator;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait ComputeArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl ComputeArgs<Calculator> for (i32, i32) {
+    type Output = ();
+    fn call(self, this: &Calculator) -> Self::Output {
+        let x = self.0;
+        let y = self.1;
+        this.__compute_impl_0(x, y)
+    }
+}
+impl ComputeArgs<Calculator> for (f64, f64, f64) {
+    type Output = ();
+    fn call(self, this: &Calculator) -> Self::Output {
+        let x = self.0;
+        let y = self.1;
+        let z = self.2;
+        this.__compute_impl_1(x, y, z)
+    }
+}
+impl Calculator {
+    fn __compute_impl_0(&self, x: i32, y: i32) -> () {
+        {
+            {
+                ::std::io::_print(format_args!("sum: {0}\n", x + y));
+            };
+        }
+    }
+    fn __compute_impl_1(&self, x: f64, y: f64, z: f64) -> () {
+        {
+            {
+                ::std::io::_print(format_args!("average: {0}\n", (x + y + z) / 3.0));
+            };
+        }
+    }
+    fn compute<T: ComputeArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+fn main() {
+    let calc = Calculator;
+    calc.compute(10i32, 20i32);
+    calc.compute(1.0f64, 2.0f64, 3.0f64);
+}

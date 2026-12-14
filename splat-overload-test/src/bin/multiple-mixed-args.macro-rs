@@ -1,0 +1,90 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait CalculateArgs: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl CalculateArgs for (i32, i32) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let a = self.0;
+        let b = self.1;
+        {
+            {
+                ::std::io::_print(format_args!("sum: {0}\n", a + b));
+            };
+        }
+    }
+}
+impl CalculateArgs for (f64, f64, f64) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let a = self.0;
+        let b = self.1;
+        let c = self.2;
+        {
+            {
+                ::std::io::_print(format_args!("average: {0}\n", (a + b + c) / 3.0));
+            };
+        }
+    }
+}
+impl CalculateArgs for (i32, i32, i32, i32) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let x = self.0;
+        let y = self.1;
+        let z = self.2;
+        let w = self.3;
+        {
+            {
+                ::std::io::_print(format_args!("product: {0}\n", x * y * z * w));
+            };
+        }
+    }
+}
+impl CalculateArgs for (f64, f64, f64, f64, f64) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let a = self.0;
+        let b = self.1;
+        let c = self.2;
+        let d = self.3;
+        let e = self.4;
+        {
+            {
+                ::std::io::_print(
+                    format_args!(
+                        "max would need std: {0} {1} {2} {3} {4}\n",
+                        a,
+                        b,
+                        c,
+                        d,
+                        e,
+                    ),
+                );
+            };
+        }
+    }
+}
+fn calculate<T: CalculateArgs>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
+fn main() {
+    calculate(10, 20);
+    calculate(1.0, 2.0, 3.0);
+    calculate(2, 3, 4, 5);
+    calculate(1.0, 2.0, 3.0, 4.0, 5.0);
+}

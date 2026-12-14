@@ -1,0 +1,154 @@
+#![feature(prelude_import)]
+//! Test C++ [std::u32string_view][u32string_view] overloads that can't be represented in Rust, and record the macro diagnostics.
+//! Error output is in [stdcpp-u32string-view.stderr].
+//! Working overloads are in [u32string_view.rs].
+//!
+//! [u32string_view]: https://en.cppreference.com/cpp/string/basic_string_view
+//! [stdcpp-u32string-view.stderr]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/examples/stdcpp-u32string-view.stderr
+//! [u32string_view.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/u32string_view.rs
+//!
+//! The `cpp!` macro doesn't work here, because of technical limitations it can only run one build
+//! per crate. (Examples and binaries are built separately from `lib.rs`.)
+//!
+//! ### No receiver overloads
+//!
+//! The other C++ examples fail on accessor and modifier overloads, such as `begin(&self)` and
+//! `begin(&mut self)`. `std::u32string_view` has no such overloads. Every accessor (`operator[]`,
+//! `at`, `front`, `back`, `data`, `size`, `begin`, `end`, ...) is `const`, and the few modifiers
+//! (`remove_prefix`, `remove_suffix`, `swap`) each have a single overload, so there is no
+//! `&self` against `&mut self` overload set to record here. The overloads that do fail are the
+//! constructor templates below.
+//!
+//! ### Inexpressible Overloads
+//!
+//! Some C++ features have no equivalent in Rust, so their overloads can't be wrapped at all:
+//! - The C++23 `basic_string_view(std::nullptr_t) = delete` constructor. It exists only to make
+//!   `nullptr` a compile error, and a deleted overload has no Rust equivalent.
+//! - The negative constraints that choose between the templated constructors. Rust trait bounds
+//!   can say what a type must implement, but not what it must *not* implement. In C++:
+//!   - The iterator pair constructor `(It first, End last)` requires a `contiguous_iterator` and
+//!     a `sized_sentinel_for`, and also that `End` is *not* convertible to `std::size_t`. That last
+//!     rule is what stops it from taking over the pointer and count constructor
+//!     `(const CharT* s, size_type count)`. Without it, the two have the same signature when `It`
+//!     is a pointer and `End` is `size_t`, which is the `E0119` conflicting implementations error
+//!     recorded for `StdU32StringViewPair` below.
+//!   - The range constructor requires a `contiguous_range` and `sized_range`, and also that `R` is
+//!     *not* the same type as `basic_string_view`, and *not* convertible to `const CharT*`. The
+//!     first rule stops it from taking over the copy constructor, and the second stops it from
+//!     taking over the null-terminated constructor.
+//!
+//!   The constraints are listed on the constructor page:
+//!   <https://en.cppreference.com/w/cpp/string/basic_string_view/basic_string_view>
+#![feature(splat, tuple_trait, c_size_t)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+use std::ffi::{c_size_t, c_void};
+/// A wrapper struct to hold the returned C++ `std::u32string_view` pointer.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdU32StringView(*mut c_void);
+/// The C++ `char32_t` type.
+type CharT = u32;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewArgs<StdU32StringView> for (*const CharT, c_size_t) {
+    type Output = StdU32StringView;
+    fn call(self) -> Self::Output {
+        let _s = self.0;
+        let _count = self.1;
+        StdU32StringView::__new_impl_0(_s, _count)
+    }
+}
+impl NewArgs<StdU32StringView> for (It, Sentinel) {
+    type Output = StdU32StringView;
+    fn call(self) -> Self::Output {
+        let _first = self.0;
+        let _last = self.1;
+        StdU32StringView::__new_impl_1(_first, _last)
+    }
+}
+impl NewArgs<StdU32StringView> for (R,) {
+    type Output = StdU32StringView;
+    fn call(self) -> Self::Output {
+        let _r = self.0;
+        StdU32StringView::__new_impl_2(_r)
+    }
+}
+impl StdU32StringView {
+    fn __new_impl_0(_s: *const CharT, _count: c_size_t) -> StdU32StringView {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_1(_first: It, _last: Sentinel) -> StdU32StringView {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __new_impl_2(_r: R) -> StdU32StringView {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn new<T: NewArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+/// A second wrapper struct for the second overload set. It also needs a different method name,
+/// `newer`, because every `overload!` block generates a trait named after its method, and two
+/// blocks in one module can't both generate `NewArgs`.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdU32StringViewPair(*mut c_void);
+/// Workaround for missing generic support in the `overload!` macro: fake the iterator and
+/// sentinel types with concrete types.
+///
+/// These are not called `It` and `Sentinel`, because that would declare the names used by the
+/// generic overload above, and hide the "cannot find type" errors it records.
+///
+/// The sentinel is `c_size_t`, which is exactly what the C++ constraint "`End` is not convertible
+/// to `std::size_t`" excludes.
+type PairIt = *const CharT;
+type PairSentinel = c_size_t;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait NewerArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl NewerArgs<StdU32StringViewPair> for (*const CharT, c_size_t) {
+    type Output = StdU32StringViewPair;
+    fn call(self) -> Self::Output {
+        let _s = self.0;
+        let _count = self.1;
+        StdU32StringViewPair::__newer_impl_0(_s, _count)
+    }
+}
+impl NewerArgs<StdU32StringViewPair> for (PairIt, PairSentinel) {
+    type Output = StdU32StringViewPair;
+    fn call(self) -> Self::Output {
+        let _first = self.0;
+        let _last = self.1;
+        StdU32StringViewPair::__newer_impl_1(_first, _last)
+    }
+}
+impl StdU32StringViewPair {
+    fn __newer_impl_0(_s: *const CharT, _count: c_size_t) -> StdU32StringViewPair {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __newer_impl_1(_first: PairIt, _last: PairSentinel) -> StdU32StringViewPair {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn newer<T: NewerArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+pub fn main() {}

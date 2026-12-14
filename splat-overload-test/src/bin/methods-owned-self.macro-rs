@@ -1,0 +1,102 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Builder {
+    parts: Vec<String>,
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait BuildArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: R) -> Self::Output;
+}
+impl BuildArgs<Builder> for () {
+    type Output = String;
+    fn call(self, this: Builder) -> Self::Output {
+        this.__build_impl_0()
+    }
+}
+impl BuildArgs<Builder> for (String,) {
+    type Output = String;
+    fn call(self, this: Builder) -> Self::Output {
+        let sep = self.0;
+        this.__build_impl_1(sep)
+    }
+}
+impl Builder {
+    fn __build_impl_0(self) -> String {
+        { self.parts.join("") }
+    }
+    fn __build_impl_1(self, sep: String) -> String {
+        { self.parts.join(&sep) }
+    }
+    fn build<T: BuildArgs<Self>>(self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+fn main() {
+    let b = Builder {
+        parts: ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                ["a".to_string(), "b".to_string(), "c".to_string()],
+            ),
+        ),
+    };
+    let result = b.build();
+    {
+        match (&result, &"abc") {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("joined: {0}\n", result));
+    };
+    let b2 = Builder {
+        parts: ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                ["x".to_string(), "y".to_string(), "z".to_string()],
+            ),
+        ),
+    };
+    let result2 = b2.build(", ".to_string());
+    {
+        match (&result2, &"x, y, z") {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("joined with sep: {0}\n", result2));
+    };
+}
