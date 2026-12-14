@@ -1,12 +1,12 @@
 error[E0119]: conflicting implementations of trait `NewArgs<StdTimePoint>` for type `(&StdTimePoint,)`
   --> cpp-overload-test/examples/stdcpp-time-point.rs:35:1
    |
-35 | / overload! {
-36 | |     impl StdTimePoint {
-37 | |
-38 | |     /// Copy constructor
+LL | / overload! {
+LL | |     impl StdTimePoint {
+LL | |
+LL | |     /// Copy constructor
 ...  |
-48 | | }
+LL | | }
    | | ^
    | | |
    | |_first implementation here

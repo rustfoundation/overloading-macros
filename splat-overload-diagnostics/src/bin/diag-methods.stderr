@@ -1,7 +1,7 @@
 error[E0277]: missing overload for arguments `()`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:20:9
    |
-20 |     foo.method();
+LL |     foo.method();
    |         ^^^^^^ the argument types `()` do not match any overload
    |
    = help: the trait `MethodArgs<Foo>` is not implemented for `()`
@@ -10,12 +10,12 @@ error[E0277]: missing overload for arguments `()`
 help: the following other types implement trait `MethodArgs<R>`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
    |
-10 | / overload! {
-11 | |     impl Foo {
-12 | |         fn method(&self, _x: i32) {}
-13 | |         fn method(&self, _x: f64) {}
-14 | |     }
-15 | | }
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self, _x: i32) {}
+LL | |         fn method(&self, _x: f64) {}
+LL | |     }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -25,7 +25,7 @@ help: the following other types implement trait `MethodArgs<R>`
 error[E0277]: missing overload for arguments `(&str,)`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:21:16
    |
-21 |     foo.method("wrong type");
+LL |     foo.method("wrong type");
    |         ------ ^^^^^^^^^^^^ the argument types `(&str,)` do not match any overload
    |         |
    |         required by a bound introduced by this call
@@ -36,12 +36,12 @@ error[E0277]: missing overload for arguments `(&str,)`
 help: the following other types implement trait `MethodArgs<R>`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
    |
-10 | / overload! {
-11 | |     impl Foo {
-12 | |         fn method(&self, _x: i32) {}
-13 | |         fn method(&self, _x: f64) {}
-14 | |     }
-15 | | }
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self, _x: i32) {}
+LL | |         fn method(&self, _x: f64) {}
+LL | |     }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -49,19 +49,19 @@ help: the following other types implement trait `MethodArgs<R>`
 note: required by a bound in `Foo::method`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
    |
-10 | / overload! {
-11 | |     impl Foo {
-12 | |         fn method(&self, _x: i32) {}
-13 | |         fn method(&self, _x: f64) {}
-14 | |     }
-15 | | }
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self, _x: i32) {}
+LL | |         fn method(&self, _x: f64) {}
+LL | |     }
+LL | | }
    | |_^ required by this bound in `Foo::method`
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: missing overload for arguments `(_, _)`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:23:16
    |
-23 |     foo.method(1_i32, 2);
+LL |     foo.method(1_i32, 2);
    |         ------ ^^^^^ the argument types `(_, _)` do not match any overload
    |         |
    |         required by a bound introduced by this call
@@ -72,12 +72,12 @@ error[E0277]: missing overload for arguments `(_, _)`
 help: the following other types implement trait `MethodArgs<R>`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
    |
-10 | / overload! {
-11 | |     impl Foo {
-12 | |         fn method(&self, _x: i32) {}
-13 | |         fn method(&self, _x: f64) {}
-14 | |     }
-15 | | }
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self, _x: i32) {}
+LL | |         fn method(&self, _x: f64) {}
+LL | |     }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -85,12 +85,12 @@ help: the following other types implement trait `MethodArgs<R>`
 note: required by a bound in `Foo::method`
   --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
    |
-10 | / overload! {
-11 | |     impl Foo {
-12 | |         fn method(&self, _x: i32) {}
-13 | |         fn method(&self, _x: f64) {}
-14 | |     }
-15 | | }
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self, _x: i32) {}
+LL | |         fn method(&self, _x: f64) {}
+LL | |     }
+LL | | }
    | |_^ required by this bound in `Foo::method`
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 

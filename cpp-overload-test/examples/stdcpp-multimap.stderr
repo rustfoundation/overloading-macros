@@ -1,12 +1,12 @@
 error: proc macro panicked
   --> cpp-overload-test/examples/stdcpp-multimap.rs:33:1
    |
-33 | / overload! {
-34 | |     impl StdMultimapA {
-35 | |         /// Find an element with the key, from a shared reference.
-36 | |         ///
+LL | / overload! {
+LL | |     impl StdMultimapA {
+LL | |         /// Find an element with the key, from a shared reference.
+LL | |         ///
 ...  |
-53 | | }
+LL | | }
    | |_^
    |
    = help: message: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got find: &self and find: &mut self
@@ -14,12 +14,12 @@ error: proc macro panicked
 error[E0119]: conflicting implementations of trait `EraseArgs<StdMultimapB>` for type `(i32,)`
   --> cpp-overload-test/examples/stdcpp-multimap.rs:65:1
    |
-65 | / overload! {
-66 | |     impl StdMultimapB {
-67 | |         /// Erase every element whose key equals `key`.
-68 | |         fn erase(&mut self, _key: K) -> c_size_t {
+LL | / overload! {
+LL | |     impl StdMultimapB {
+LL | |         /// Erase every element whose key equals `key`.
+LL | |         fn erase(&mut self, _key: K) -> c_size_t {
 ...  |
-84 | | }
+LL | | }
    | | ^
    | | |
    | |_first implementation here

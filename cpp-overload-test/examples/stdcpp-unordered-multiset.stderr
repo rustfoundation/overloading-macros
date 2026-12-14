@@ -1,12 +1,12 @@
 error: proc macro panicked
   --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:23:1
    |
-23 | / overload! {
-24 | |     impl StdUnorderedMultiset {
-25 | |         /// ### Incompatibilities
-26 | |         ///
+LL | / overload! {
+LL | |     impl StdUnorderedMultiset {
+LL | |         /// ### Incompatibilities
+LL | |         ///
 ...  |
-37 | | }
+LL | | }
    | |_^
    |
    = help: message: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got begin: &self and begin: &mut self
