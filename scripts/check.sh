@@ -120,7 +120,7 @@ for cmd in "$@"; do
           # The CARGO_TERM_COLOR setting is redundant on some machines, but required in CI.
           CARGO_TERM_COLOR=never \
           RUSTFLAGS="-Z ui-testing -Z threads=1" \
-          cargo expand --all-features --package "$PACKAGE_NAME" $EXPAND_ARGS 2>&1 | \
+          cargo expand --all-features --package "$PACKAGE_NAME" $EXPAND_ARGS | \
             grep_cargo_statuses \
             > "$TMP_FILE_NAME"
           CARGO_EXIT_CODE=$?
