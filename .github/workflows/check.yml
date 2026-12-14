@@ -182,6 +182,11 @@ jobs:
         with:
           toolchain: nightly
           components: cargo,clippy,rustfmt
+      - uses: baptiste0928/cargo-install@8195d4f734a149db85385bb4102b42efcd373759 # v3.5.0
+        with:
+          crate: cargo-expand
+          git: https://github.com/dtolnay/cargo-expand.git
+          commit: d877f3802a1c9de512c673c70db6bee0203f3eb3 # v1.0.130
       - name: Run `check.sh all empty-diff`
         run: scripts/check.sh all empty-diff
 
@@ -196,8 +201,30 @@ jobs:
         with:
           toolchain: nightly
           components: cargo,clippy,rustfmt
+      - uses: baptiste0928/cargo-install@8195d4f734a149db85385bb4102b42efcd373759 # v3.5.0
+        with:
+          crate: cargo-expand
+          git: https://github.com/dtolnay/cargo-expand.git
+          commit: d877f3802a1c9de512c673c70db6bee0203f3eb3 # v1.0.130
       - name: Run `check.sh --bless all empty-diff`
         run: scripts/check.sh --bless all empty-diff
+
+  macro-rust:
+    name: 15. Check Rust macro output
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          toolchain: nightly
+          components: cargo,clippy,rustfmt
+      - uses: baptiste0928/cargo-install@8195d4f734a149db85385bb4102b42efcd373759 # v3.5.0
+        with:
+          crate: cargo-expand
+          git: https://github.com/dtolnay/cargo-expand.git
+          commit: d877f3802a1c9de512c673c70db6bee0203f3eb3 # v1.0.130
+      - name: Run `check.sh macro-rust`
+        run: scripts/check.sh macro-rust
 
   all:
     name: All checks
@@ -220,6 +247,7 @@ jobs:
       - markdown-style
       - check-sh-all
       - check-sh-bless
+      - macro-rust
     steps:
       - name: Fail if any other job failed
         # Every job status needs to be checked here, because `always()` stops failures from propagating automatically
@@ -239,3 +267,4 @@ jobs:
           [[ "${{ needs.markdown-style.result }}" == "success" ]] || exit 1
           [[ "${{ needs.check-sh-all.result }}" == "success" ]] || exit 1
           [[ "${{ needs.check-sh-bless.result }}" == "success" ]] || exit 1
+          [[ "${{ needs.macro-rust.result }}" == "success" ]] || exit 1
