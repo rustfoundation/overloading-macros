@@ -20,6 +20,16 @@ ALL_CHECKS='build-rust test-rust run-rust clippy-rust doc-rust fmt-rust publish-
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Remove the cargo status lines from the output of a cargo command.
+grep_cargo_statuses () {
+  grep --invert-match -e 'Updating .* index' \
+                      -e 'Downloading .*' \
+                      -e 'Downloaded .*' \
+                      -e 'Checking .*' \
+                      -e 'Compiling [^ ]* .*' \
+                      -e 'Finished .*'
+}
+
 # Remove `--bless` from the command-line arguments, setting the CHECK_BLESS flag if it was found.
 # If the CHECK_BLESS flag is already set, we will only overwrite it with `true`.
 export CHECK_BLESS="${CHECK_BLESS:-false}"
@@ -111,7 +121,7 @@ for cmd in "$@"; do
           CARGO_TERM_COLOR=never \
           RUSTFLAGS="-Z ui-testing -Z threads=1" \
           cargo expand --all-features --package "$PACKAGE_NAME" $EXPAND_ARGS 2>&1 | \
-            grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
+            grep_cargo_statuses \
             > "$TMP_FILE_NAME"
           CARGO_EXIT_CODE=$?
           set -e
@@ -152,7 +162,7 @@ for cmd in "$@"; do
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
-          grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
+          grep_cargo_statuses \
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
@@ -212,7 +222,7 @@ for cmd in "$@"; do
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
-          grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
+          grep_cargo_statuses \
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
