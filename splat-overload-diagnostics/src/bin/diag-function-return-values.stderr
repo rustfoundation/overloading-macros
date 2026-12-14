@@ -1,7 +1,7 @@
 error[E0277]: missing overload for arguments `()`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:15:5
    |
-15 |     foo();
+LL |     foo();
    |     ^^^ the argument types `()` do not match any overload
    |
    = help: the trait `FooArgs` is not implemented for `()`
@@ -10,10 +10,10 @@ error[E0277]: missing overload for arguments `()`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -21,17 +21,17 @@ help: the following other types implement trait `FooArgs`
 note: required by a bound in `foo`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | |_^ required by this bound in `foo`
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: missing overload for arguments `(&str,)`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:16:9
    |
-16 |     foo("wrong type");
+LL |     foo("wrong type");
    |     --- ^^^^^^^^^^^^ the argument types `(&str,)` do not match any overload
    |     |
    |     required by a bound introduced by this call
@@ -42,10 +42,10 @@ error[E0277]: missing overload for arguments `(&str,)`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -53,17 +53,17 @@ help: the following other types implement trait `FooArgs`
 note: required by a bound in `foo`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | |_^ required by this bound in `foo`
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: missing overload for arguments `(_, _, _)`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:18:9
    |
-18 |     foo(1_i32, 2, 3);
+LL |     foo(1_i32, 2, 3);
    |     --- ^^^^^ the argument types `(_, _, _)` do not match any overload
    |     |
    |     required by a bound introduced by this call
@@ -74,10 +74,10 @@ error[E0277]: missing overload for arguments `(_, _, _)`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -85,17 +85,17 @@ help: the following other types implement trait `FooArgs`
 note: required by a bound in `foo`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | |_^ required by this bound in `foo`
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:20:18
    |
-20 |     let a: i32 = foo(1.0_f64);
+LL |     let a: i32 = foo(1.0_f64);
    |            ---   ^^^^^^^^^^^^ expected `i32`, found `f64`
    |            |
    |            expected due to this
@@ -103,7 +103,7 @@ error[E0308]: mismatched types
 error[E0277]: missing overload for arguments `()`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:15:5
    |
-15 |     foo();
+LL |     foo();
    |     ^^^^^ the argument types `()` do not match any overload
    |
    = help: the trait `FooArgs` is not implemented for `()`
@@ -112,10 +112,10 @@ error[E0277]: missing overload for arguments `()`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -125,7 +125,7 @@ help: the following other types implement trait `FooArgs`
 error[E0277]: missing overload for arguments `(&str,)`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:16:5
    |
-16 |     foo("wrong type");
+LL |     foo("wrong type");
    |     ^^^^^^^^^^^^^^^^^ the argument types `(&str,)` do not match any overload
    |
    = help: the trait `FooArgs` is not implemented for `(&str,)`
@@ -134,10 +134,10 @@ error[E0277]: missing overload for arguments `(&str,)`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
@@ -147,7 +147,7 @@ help: the following other types implement trait `FooArgs`
 error[E0277]: missing overload for arguments `(i32, {integer}, {integer})`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:18:5
    |
-18 |     foo(1_i32, 2, 3);
+LL |     foo(1_i32, 2, 3);
    |     ^^^^^^^^^^^^^^^^ the argument types `(i32, {integer}, {integer})` do not match any overload
    |
    = help: the trait `FooArgs` is not implemented for `(i32, {integer}, {integer})`
@@ -156,10 +156,10 @@ error[E0277]: missing overload for arguments `(i32, {integer}, {integer})`
 help: the following other types implement trait `FooArgs`
   --> splat-overload-diagnostics/src/bin/diag-function-return-values.rs:8:1
    |
- 8 | / overload! {
- 9 | |     fn foo(x: i32) -> i32 { x }
-10 | |     fn foo(x: f64) -> f64 { x }
-11 | | }
+LL | / overload! {
+LL | |     fn foo(x: i32) -> i32 { x }
+LL | |     fn foo(x: f64) -> f64 { x }
+LL | | }
    | | ^
    | | |
    | |_`(f64,)`
