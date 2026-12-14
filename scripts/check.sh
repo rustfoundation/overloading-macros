@@ -82,14 +82,17 @@ for cmd in "$@"; do
       ;;
 
     diagnostics-rust)
+      # Check the compiler diagnostics produced by failing `overload!` macro calls.
       # CHECK_BLESS is automatically passed to recursive calls.
       "$0" fmt-rust
       TEST_NAMES=$(find splat-overload-diagnostics/src/bin -name '*.rs' | \
-        sed 's|.*/\([^/]*\).rs|\1|g' )
+        xargs basename -a -s .rs)
       echo "testing failure diagnostics: $TEST_NAMES"
       for test_name in $TEST_NAMES; do
         echo "testing failure diagnostics: $test_name"
         # We expect cargo to fail, so don't exit the shell when it does
+        TMP_FILE_NAME="/tmp/$test_name.stderr"
+        OUTPUT_FILE_NAME="splat-overload-diagnostics/src/bin/$test_name.stderr"
         set +e
         # Ignore build progress, if it's cached then the built crates change.
         # We need to minimise parallelism so diagnostic order is deterministic.
@@ -98,19 +101,23 @@ for cmd in "$@"; do
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
-          > "/tmp/$test_name.stderr"
+          > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
         if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
           echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
+          echo "output file: $TMP_FILE_NAME"
+          echo "--------------------------------"
+          cat "$TMP_FILE_NAME"
+          echo "--------------------------------"
           exit 1
         fi
         if [[ $CHECK_BLESS == 'true' ]]; then
           echo "blessing diagnostics for: $test_name"
-          cp "/tmp/$test_name.stderr" "splat-overload-diagnostics/src/bin/$test_name.stderr"
+          cp "$TMP_FILE_NAME" "$OUTPUT_FILE_NAME"
         else
           echo "comparing diagnostics for: $test_name"
-          diff --unified=5 "splat-overload-diagnostics/src/bin/$test_name.stderr" /tmp/"$test_name.stderr"
+          diff --unified=5 "$OUTPUT_FILE_NAME" "$TMP_FILE_NAME"
         fi
       done
       if [[ $CHECK_BLESS == 'true' ]]; then
@@ -140,31 +147,38 @@ for cmd in "$@"; do
       ;;
 
     cpp-overload-test-fail)
+      # Check the compiler diagnostics produced by failing `overload!` macro calls wrapping C++ overloads.
       "$0" fmt-rust
       echo "Checking must-fail example builds:"
       TEST_NAMES=$(find cpp-overload-test/examples -name '*.rs' | \
-        sed 's|.*/\([^/]*\).rs|\1|g' )
+        xargs basename -a -s .rs)
       echo "testing incompatible overloads: $TEST_NAMES"
       for test_name in $TEST_NAMES; do
         echo "testing incompatible overloads: $test_name"
+        TMP_FILE_NAME="/tmp/$test_name.stderr"
+        OUTPUT_FILE_NAME="cpp-overload-test/examples/$test_name.stderr"
         set +e
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
-          > "/tmp/$test_name.stderr"
+          > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
         if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
           echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
+          echo "output file: $TMP_FILE_NAME"
+          echo "--------------------------------"
+          cat "$TMP_FILE_NAME"
+          echo "--------------------------------"
           exit 1
         fi
         if [[ $CHECK_BLESS == 'true' ]]; then
           echo "blessing incompatible overload diagnostics for: $test_name"
-          cp "/tmp/$test_name.stderr" "cpp-overload-test/examples/$test_name.stderr"
+          cp "$TMP_FILE_NAME" "$OUTPUT_FILE_NAME"
         else
           echo "comparing incompatible overload diagnostics for: $test_name"
-          diff --unified=5 "cpp-overload-test/examples/$test_name.stderr" /tmp/"$test_name.stderr"
+          diff --unified=5 "$OUTPUT_FILE_NAME" "$TMP_FILE_NAME"
         fi
       done
       if [[ $CHECK_BLESS == 'true' ]]; then
@@ -192,7 +206,7 @@ for cmd in "$@"; do
     # 1. Add the check name to the ALL_CHECKS variable.
     # 2. Implement the check above this comment.
     # 3. Add the check as a new CI job.
-    # 4. Add the check name to the `all` CI job in `needs:` and `run:`.
+    # 4. Add the new CI job name to the `all` CI job in `needs:` and `run:`.
 
     # This is a special check which can be run after any other checks.
     # It isn't in the default list of all checks, to make testing modified files easier.
