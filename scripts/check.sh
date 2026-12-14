@@ -84,7 +84,6 @@ for cmd in "$@"; do
     diagnostics-rust)
       # CHECK_BLESS is automatically passed to recursive calls.
       "$0" fmt-rust
-      export CARGO_TERM_COLOR=never
       TEST_NAMES=$(find splat-overload-diagnostics/src/bin -name '*.rs' | \
         sed 's|.*/\([^/]*\).rs|\1|g' )
       echo "testing failure diagnostics: $TEST_NAMES"
@@ -94,7 +93,9 @@ for cmd in "$@"; do
         set +e
         # Ignore build progress, if it's cached then the built crates change.
         # We need to minimise parallelism so diagnostic order is deterministic.
-        RUSTFLAGS="-Zthreads=1" cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
+        CARGO_TERM_COLOR=never \
+        RUSTFLAGS="-Z ui-testing -Z threads=1" \
+        cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
           > "/tmp/$test_name.stderr"
         CARGO_EXIT_CODE=$?
@@ -140,7 +141,6 @@ for cmd in "$@"; do
     cpp-overload-test-fail)
       "$0" fmt-rust
       echo "Checking must-fail example builds:"
-      export CARGO_TERM_COLOR=never
       TEST_NAMES=$(find cpp-overload-test/examples -name '*.rs' | \
         sed 's|.*/\([^/]*\).rs|\1|g' )
       echo "testing incompatible overloads: $TEST_NAMES"
@@ -149,7 +149,9 @@ for cmd in "$@"; do
         # We expect cargo to fail, so don't exit the shell when it does
         set +e
         # Ignore build progress, if it's cached then the built crates change
-        RUSTFLAGS="-Zthreads=1" cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
+        CARGO_TERM_COLOR=never \
+        RUSTFLAGS="-Z ui-testing -Z threads=1" \
+        cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
           grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
           > "/tmp/$test_name.stderr"
         CARGO_EXIT_CODE=$?
