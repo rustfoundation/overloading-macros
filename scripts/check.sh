@@ -93,6 +93,7 @@ for cmd in "$@"; do
         set +e
         # Ignore build progress, if it's cached then the built crates change.
         # We need to minimise parallelism so diagnostic order is deterministic.
+        # The CARGO_TERM_COLOR setting is redundant on some machines, but required in CI.
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
@@ -146,9 +147,7 @@ for cmd in "$@"; do
       echo "testing incompatible overloads: $TEST_NAMES"
       for test_name in $TEST_NAMES; do
         echo "testing incompatible overloads: $test_name"
-        # We expect cargo to fail, so don't exit the shell when it does
         set +e
-        # Ignore build progress, if it's cached then the built crates change
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
@@ -169,7 +168,6 @@ for cmd in "$@"; do
         fi
       done
       if [[ $CHECK_BLESS == 'true' ]]; then
-        # Disable CHECK_BLESS in this specific recursive call.
         CHECK_BLESS=false "$0" cpp-overload-test-fail
       fi
       ;;
