@@ -1,0 +1,81 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features, unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Reader;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait ReadArgs: std::marker::Tuple {
+    type Output;
+    unsafe fn call(self) -> Self::Output;
+}
+impl ReadArgs for (*const i32,) {
+    type Output = i32;
+    unsafe fn call(self) -> Self::Output {
+        let ptr = self.0;
+        { unsafe { *ptr } }
+    }
+}
+impl ReadArgs for (*const i32, usize) {
+    type Output = i32;
+    unsafe fn call(self) -> Self::Output {
+        let ptr = self.0;
+        let offset = self.1;
+        { unsafe { *ptr.add(offset) } }
+    }
+}
+unsafe fn read<T: ReadArgs>(#[rustc_splat] args: T) -> T::Output {
+    unsafe { args.call() }
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait GetArgs<R>: std::marker::Tuple {
+    type Output;
+    unsafe fn call(self, this: &R) -> Self::Output;
+}
+impl GetArgs<Reader> for (*const i32,) {
+    type Output = i32;
+    unsafe fn call(self, this: &Reader) -> Self::Output {
+        let ptr = self.0;
+        unsafe { this.__get_impl_0(ptr) }
+    }
+}
+impl GetArgs<Reader> for (*const i32, usize) {
+    type Output = i32;
+    unsafe fn call(self, this: &Reader) -> Self::Output {
+        let ptr = self.0;
+        let offset = self.1;
+        unsafe { this.__get_impl_1(ptr, offset) }
+    }
+}
+impl Reader {
+    unsafe fn __get_impl_0(&self, ptr: *const i32) -> i32 {
+        { unsafe { *ptr } }
+    }
+    unsafe fn __get_impl_1(&self, ptr: *const i32, offset: usize) -> i32 {
+        { unsafe { *ptr.add(offset) } }
+    }
+    unsafe fn get<T: GetArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        unsafe { args.call(self) }
+    }
+}
+fn main() {
+    let x = 42;
+    let ptr = &raw const x;
+    read(ptr);
+    read(ptr, 0);
+    Reader.get(ptr);
+    Reader.get(ptr, 0);
+}

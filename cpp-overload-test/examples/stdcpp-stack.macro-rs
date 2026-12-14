@@ -1,0 +1,21 @@
+#![feature(prelude_import)]
+//! Test C++ [std::stack][stack] overloads that can't be represented in Rust, and record the macro diagnostics.
+//! Working overloads are in [stack.rs].
+//!
+//! [stack]:  https://en.cppreference.com/cpp/container/stack
+//! [stack.rs]: https://github.com/rustfoundation/overloading-macros/blob/main/cpp-overload-test/src/stdcpp/stack.rs
+//!
+//! The `cpp!` macro doesn't work here.
+#![feature(splat, tuple_trait, c_size_t)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+use std::ffi::c_void;
+use std::marker::PhantomData;
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdStack(*mut c_void, PhantomData<T>);
+type T = std::ffi::c_int;
+pub fn main() {}

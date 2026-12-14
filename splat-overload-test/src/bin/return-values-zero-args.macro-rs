@@ -1,0 +1,75 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait FooArgs: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl FooArgs for () {
+    type Output = i32;
+    fn call(self) -> Self::Output {
+        { 42 }
+    }
+}
+impl FooArgs for (i32,) {
+    type Output = i32;
+    fn call(self) -> Self::Output {
+        let x = self.0;
+        { x }
+    }
+}
+fn foo<T: FooArgs>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
+fn main() {
+    let a = foo();
+    {
+        match (&a, &42) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("zero args result: {0}\n", a));
+    };
+    let b = foo(10i32);
+    {
+        match (&b, &10) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("one arg result: {0}\n", b));
+    };
+}

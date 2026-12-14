@@ -1,0 +1,93 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Counter {
+    value: i32,
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait AddArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &mut R) -> Self::Output;
+}
+impl AddArgs<Counter> for (i32,) {
+    type Output = ();
+    fn call(self, this: &mut Counter) -> Self::Output {
+        let x = self.0;
+        this.__add_impl_0(x)
+    }
+}
+impl AddArgs<Counter> for (i32, i32) {
+    type Output = ();
+    fn call(self, this: &mut Counter) -> Self::Output {
+        let x = self.0;
+        let y = self.1;
+        this.__add_impl_1(x, y)
+    }
+}
+impl Counter {
+    fn __add_impl_0(&mut self, x: i32) -> () {
+        {
+            self.value += x;
+        }
+    }
+    fn __add_impl_1(&mut self, x: i32, y: i32) -> () {
+        {
+            self.value += x + y;
+        }
+    }
+    fn add<T: AddArgs<Self>>(&mut self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+fn main() {
+    let mut counter = Counter { value: 0 };
+    counter.add(5i32);
+    {
+        match (&counter.value, &5) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("after add(5): {0}\n", counter.value));
+    };
+    counter.add(3i32, 4i32);
+    {
+        match (&counter.value, &12) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("after add(3, 4): {0}\n", counter.value));
+    };
+}

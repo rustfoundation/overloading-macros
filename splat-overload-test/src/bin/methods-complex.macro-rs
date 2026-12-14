@@ -1,0 +1,116 @@
+#![feature(prelude_import)]
+#![feature(splat)]
+#![feature(tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Validator {
+    threshold: i32,
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait CheckArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl CheckArgs<Validator> for () {
+    type Output = bool;
+    fn call(self, this: &Validator) -> Self::Output {
+        this.__check_impl_0()
+    }
+}
+impl CheckArgs<Validator> for (i32,) {
+    type Output = bool;
+    fn call(self, this: &Validator) -> Self::Output {
+        let x = self.0;
+        this.__check_impl_1(x)
+    }
+}
+impl CheckArgs<Validator> for (i32, i32) {
+    type Output = Vec<bool>;
+    fn call(self, this: &Validator) -> Self::Output {
+        let x = self.0;
+        let y = self.1;
+        this.__check_impl_2(x, y)
+    }
+}
+impl Validator {
+    fn __check_impl_0(&self) -> bool {
+        { self.threshold > 0 }
+    }
+    fn __check_impl_1(&self, x: i32) -> bool {
+        {
+            if x < 0 {
+                return false;
+            }
+            x >= self.threshold
+        }
+    }
+    fn __check_impl_2(&self, x: i32, y: i32) -> Vec<bool> {
+        {
+            ::alloc::boxed::box_assume_init_into_vec_unsafe(
+                ::alloc::intrinsics::write_box_via_move(
+                    ::alloc::boxed::Box::new_uninit(),
+                    [x >= self.threshold, y >= self.threshold],
+                ),
+            )
+        }
+    }
+    fn check<T: CheckArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+fn main() {
+    let v = Validator { threshold: 10 };
+    if !v.check() {
+        ::core::panicking::panic("assertion failed: v.check()")
+    }
+    {
+        ::std::io::_print(format_args!("zero-arg check: {0}\n", v.check()));
+    };
+    if !!v.check(-5i32) {
+        {
+            ::core::panicking::panic_fmt(format_args!("the check must return false"));
+        }
+    }
+    if !v.check(15i32) {
+        ::core::panicking::panic("assertion failed: v.check(15i32)")
+    }
+    {
+        ::std::io::_print(format_args!("one-arg checks passed\n"));
+    };
+    let results = v.check(5i32, 20i32);
+    {
+        match (
+            &results,
+            &::alloc::boxed::box_assume_init_into_vec_unsafe(
+                ::alloc::intrinsics::write_box_via_move(
+                    ::alloc::boxed::Box::new_uninit(),
+                    [false, true],
+                ),
+            ),
+        ) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+    {
+        ::std::io::_print(format_args!("two-arg check: {0:?}\n", results));
+    };
+}

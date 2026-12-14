@@ -1,0 +1,78 @@
+#![feature(prelude_import)]
+//! Test C++ [std::unordered_map][unordered_map] overloads that can't be represented in Rust, and
+//! record the macro diagnostics. Error output is in `stdcpp-unordered-map.stderr`.
+//! Working overloads are in `src/stdcpp/unordered_map.rs`.
+//!
+//! [unordered_map]: https://en.cppreference.com/cpp/container/unordered_map
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+/// Workaround for missing generic support in the `overload!` macro: the map key type.
+type K = std::ffi::c_int;
+/// Workaround for missing generic support in the `overload!` macro: the mapped value type.
+type V = std::ffi::c_int;
+/// A fake key-value pair, matching the working `KeyValue` type.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct KeyValue {
+    key: K,
+    value: V,
+}
+#[automatically_derived]
+impl ::core::marker::Copy for KeyValue {}
+#[automatically_derived]
+#[doc(hidden)]
+unsafe impl ::core::clone::TrivialClone for KeyValue {}
+#[automatically_derived]
+impl ::core::clone::Clone for KeyValue {
+    #[inline]
+    #[rustc_trivial_field_reads]
+    fn clone(&self) -> Self {
+        let _: ::core::clone::AssertParamIsClone<K>;
+        let _: ::core::clone::AssertParamIsClone<V>;
+        *self
+    }
+}
+/// A wrapper struct to hold the returned C++ pointer.
+/// We fake the C++ map pointer with a Rust vector to help with type checking.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdUnorderedMap(Vec<KeyValue>);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait ContainsArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl ContainsArgs<StdUnorderedMap> for (&K,) {
+    type Output = bool;
+    fn call(self, this: &StdUnorderedMap) -> Self::Output {
+        let _key = self.0;
+        this.__contains_impl_0(_key)
+    }
+}
+impl ContainsArgs<StdUnorderedMap> for (&Q,) {
+    type Output = bool;
+    fn call(self, this: &StdUnorderedMap) -> Self::Output {
+        let _key = self.0;
+        this.__contains_impl_1(_key)
+    }
+}
+impl StdUnorderedMap {
+    fn __contains_impl_0(&self, _key: &K) -> bool {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __contains_impl_1(&self, _key: &Q) -> bool {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn contains<T: ContainsArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+pub fn main() {}
