@@ -12,7 +12,7 @@
 # It runs in command-line order, so it should usually be the last check.
 
 # This list must be kept up to date with the list of checks below.
-ALL_CHECKS='build-rust test-rust run-rust clippy-rust doc-rust fmt-rust publish-dry-run diagnostics-rust cpp-overload-test-ok rerun-check cpp-overload-test-fail markdown-lint markdown-style'
+ALL_CHECKS='build-rust test-rust run-rust clippy-rust doc-rust fmt-rust publish-dry-run macro-rust diagnostics-rust cpp-overload-test-ok rerun-check cpp-overload-test-fail markdown-lint markdown-style'
 
 # bash strict mode
 # Fail on non-zero command exit statuses, undefined variables, and command failures anywhere in a pipeline.
@@ -81,22 +81,74 @@ for cmd in "$@"; do
       cargo publish --dry-run
       ;;
 
+    macro-rust)
+      # Check the Rust code output by `overload!` macro calls in the repository.
+      # CHECK_BLESS is automatically passed to recursive calls.
+      "$0" fmt-rust
+      MACRO_OUTPUT_DIRS="splat-overload-test/src/bin splat-overload-diagnostics/src/bin cpp-overload-test/src/stdcpp cpp-overload-test/examples"
+      echo "Checking macro output in: $MACRO_OUTPUT_DIRS"
+      for dir in $MACRO_OUTPUT_DIRS; do
+        PACKAGE_NAME=$(echo $dir | sed 's|\([^/]*\).*|\1|g')
+        TEST_NAMES=$(find $dir -name '*.rs' | \
+          xargs basename -a -s .rs)
+        echo "testing macro output in $PACKAGE_NAME: $TEST_NAMES"
+        for test_name in $TEST_NAMES; do
+          if [[ $(basename $dir) == "bin" ]]; then
+            EXPAND_ARGS="--bin $test_name"
+          elif [[ $(basename $dir) == "examples" ]]; then
+            EXPAND_ARGS="--example $test_name"
+          else
+            EXPAND_ARGS="--lib $(basename $dir)::$test_name"
+          fi
+          echo "testing macro output of $PACKAGE_NAME $EXPAND_ARGS"
+          TMP_FILE_NAME="/tmp/$PACKAGE_NAME-$test_name.macro-rs"
+          OUTPUT_FILE_NAME="$dir/$test_name.macro-rs"
+          # We expect cargo to fail, so don't exit the shell when it does
+          set +e
+          # Ignore build progress, if it's cached then the built crates change.
+          # We need to minimise parallelism so diagnostic order is deterministic.
+          # The CARGO_TERM_COLOR setting is redundant on some machines, but required in CI.
+          CARGO_TERM_COLOR=never \
+          RUSTFLAGS="-Z ui-testing -Z threads=1" \
+          cargo expand --all-features --package "$PACKAGE_NAME" $EXPAND_ARGS 2>&1 | \
+            grep --invert-match -e 'Updating .* index' -e 'Downloading .*' -e 'Downloaded .*' -e 'Compiling [^ ]* .*' \
+            > "$TMP_FILE_NAME"
+          CARGO_EXIT_CODE=$?
+          set -e
+          if [[ $CARGO_EXIT_CODE -ne 101 ]] && [[ $CARGO_EXIT_CODE -ne 0 ]]; then
+            echo "error: $PACKAGE_NAME $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 0 or 101"
+            echo "output file: $TMP_FILE_NAME"
+            echo "--------------------------------"
+            cat "$TMP_FILE_NAME"
+            echo "--------------------------------"
+            exit 1
+          fi
+          if [[ $CHECK_BLESS == 'true' ]]; then
+            echo "blessing macro output for: $PACKAGE_NAME $test_name"
+            cp "$TMP_FILE_NAME" "$OUTPUT_FILE_NAME"
+          else
+            echo "comparing macro output for: $PACKAGE_NAME $test_name"
+            diff --unified=5 "$OUTPUT_FILE_NAME" "$TMP_FILE_NAME"
+          fi
+        done
+      done
+      if [[ $CHECK_BLESS == 'true' ]]; then
+        # Disable CHECK_BLESS in this specific recursive call.
+        CHECK_BLESS=false "$0" macro-rust
+      fi
+      ;;
+
     diagnostics-rust)
       # Check the compiler diagnostics produced by failing `overload!` macro calls.
-      # CHECK_BLESS is automatically passed to recursive calls.
       "$0" fmt-rust
       TEST_NAMES=$(find splat-overload-diagnostics/src/bin -name '*.rs' | \
         xargs basename -a -s .rs)
       echo "testing failure diagnostics: $TEST_NAMES"
       for test_name in $TEST_NAMES; do
         echo "testing failure diagnostics: $test_name"
-        # We expect cargo to fail, so don't exit the shell when it does
         TMP_FILE_NAME="/tmp/$test_name.stderr"
         OUTPUT_FILE_NAME="splat-overload-diagnostics/src/bin/$test_name.stderr"
         set +e
-        # Ignore build progress, if it's cached then the built crates change.
-        # We need to minimise parallelism so diagnostic order is deterministic.
-        # The CARGO_TERM_COLOR setting is redundant on some machines, but required in CI.
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
@@ -121,7 +173,6 @@ for cmd in "$@"; do
         fi
       done
       if [[ $CHECK_BLESS == 'true' ]]; then
-        # Disable CHECK_BLESS in this specific recursive call.
         CHECK_BLESS=false "$0" diagnostics-rust
       fi
       ;;
