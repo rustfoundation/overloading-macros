@@ -2,7 +2,9 @@ use cpp::cpp;
 
 #[test]
 fn test_stdcpp_classes() {
-    // In the same order as <https://github.com/rustfoundation/overloading-macros/issues/19>
+    // This test makes sure the classes we have tickets for exist in the CI machine's C++ standard
+    // library. Classes are in the same order as
+    // <https://github.com/rustfoundation/overloading-macros/issues/19>.
     cpp! {{
         using namespace std;
 
