@@ -1,0 +1,21 @@
+#![feature(prelude_import)]
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Test;
+fn main() {
+    let test = Test;
+    test.method();
+    test.method_different_name(1.0);
+    test.method_other_name(1.0, -2);
+    Test::assoc();
+    Test::assoc_different_name(1.0);
+    Test::assoc_other_name(1.0, -2);
+    free_fn();
+    free_fn_different_name(1.0);
+    free_fn_other_name(1.0, -2);
+}
