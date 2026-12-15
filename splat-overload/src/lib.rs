@@ -75,18 +75,31 @@ enum OverloadInput {
 }
 
 /// Checks that all the overloaded functions have the same name.
-fn check_overload_names(functions: &[ItemFn]) -> &syn::Ident {
+/// Returns `TokenStream` error(s) with the span(s) of the mismatching names.
+fn check_overload_names(
+    functions: &[ItemFn],
+) -> (&proc_macro2::Ident, Vec<proc_macro2::TokenStream>) {
     let first_fn_name = &functions[0].sig.ident;
     for func in functions {
         if &func.sig.ident != first_fn_name {
-            panic!(
-                "all overloads must have the same name, got {} and {}",
-                first_fn_name, func.sig.ident
+            return (
+                first_fn_name,
+                // FIXME: should every different name add another error to the vector?
+                vec![
+                    syn::Error::new(
+                        func.sig.ident.span(),
+                        format!(
+                            "all overloads must have the same name, got {} and {}",
+                            first_fn_name, func.sig.ident,
+                        ),
+                    )
+                    .to_compile_error(),
+                ],
             );
         }
     }
 
-    first_fn_name
+    (first_fn_name, Vec::new())
 }
 
 /// Checks that all the overloaded functions have the same receiver kind.
@@ -255,7 +268,7 @@ fn tuple_ty_for(arg_types: &[proc_macro2::TokenStream]) -> proc_macro2::TokenStr
 
 /// Generates the overladed trait code for a list of free functions.
 fn generate_free_functions(functions: Vec<ItemFn>) -> TokenStream {
-    let fn_name = check_overload_names(&functions);
+    let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
     // Check all the overloads have the same safety, if not, panic.
@@ -292,6 +305,7 @@ fn generate_free_functions(functions: Vec<ItemFn>) -> TokenStream {
             #unsafety fn call(self) -> Self::Output;
         }
 
+        #(#fn_name_error)*
         #(#impls)*
 
         #unsafety fn #fn_name<T: #trait_name>(#[rustc_splat] args: T) -> T::Output {
@@ -351,7 +365,7 @@ impl fmt::Debug for ReceiverKind {
 
 /// Generates the overladed trait code for a list of methods or associated functions.
 fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream {
-    let fn_name = check_overload_names(&functions);
+    let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
     // Check all the receiver kinds match, if not, panic.
@@ -444,6 +458,7 @@ fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream 
             #unsafety fn call(self #this_generic_ty) -> Self::Output;
         }
 
+        #(#fn_name_error)*
         #(#impls)*
 
         impl #self_ty {
