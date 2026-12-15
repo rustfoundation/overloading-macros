@@ -52,11 +52,14 @@ fi
 for cmd in "$@"; do
   case $cmd in
     build-rust)
+      echo 'building default Rust crates:'
       cargo build --all-targets --all-features
       ;;
 
     test-rust)
+      echo 'testing default Rust crates:'
       cargo test --all-targets --all-features
+      echo 'testing default Rust crate documentation:'
       cargo test --doc --all-features
       ;;
 
@@ -64,6 +67,7 @@ for cmd in "$@"; do
       # Find all test crate binaries, extract the basename (no directories or extensions),
       # then run them one at a time with cargo.
       # There is no default-run binary set in Cargo.toml.
+      echo 'running Rust test crate binaries:'
       find splat-overload-test/src/bin -name '*.rs' | \
         sed 's|.*/\([^/]*\).rs|\1|g' | \
         xargs --max-args=1 cargo run --all-features --bin
@@ -71,23 +75,29 @@ for cmd in "$@"; do
 
     clippy-rust)
       if [[ $CHECK_BLESS == 'true' ]]; then
+        echo 'fixing some Rust clippy warnings:'
         cargo clippy --fix --allow-dirty --all-targets --all-features
       fi
+      echo 'running Rust clippy:'
       cargo clippy --all-targets --all-features -- --deny warnings
       ;;
 
     doc-rust)
+      echo 'building default Rust crate documentation:'
       cargo doc --all-features
       ;;
 
     fmt-rust)
       if [[ $CHECK_BLESS == 'true' ]]; then
+        echo 'fixing Rust formatting:'
         cargo fmt --all
       fi
+      echo 'checking Rust formatting:'
       cargo fmt --all -- --check
       ;;
 
     publish-dry-run)
+      echo 'running Rust publish dry run:'
       cargo publish --dry-run --allow-dirty
       ;;
 
@@ -204,13 +214,14 @@ for cmd in "$@"; do
     rerun-check)
       # This script traps and resets the filesystem state on errors, so it needs to run in a
       # separate process.
+      echo 'Doing rerun check for the cpp macro:'
       bash scripts/rerun-check.sh
       ;;
 
     cpp-overload-test-fail)
       # Check the compiler diagnostics produced by failing `overload!` macro calls wrapping C++ overloads.
       "$0" fmt-rust
-      echo "Checking must-fail example builds:"
+      echo 'Checking must-fail example builds:'
       TEST_NAMES=$(find cpp-overload-test/examples -name '*.rs' | \
         xargs basename -a -s .rs)
       echo "testing incompatible overloads: $TEST_NAMES"
@@ -251,15 +262,19 @@ for cmd in "$@"; do
       # FIXME: later markdownlint-cli versions cause a lot of line length and inline HTML warnings.
       # We can fix these eventually, but they're not urgent at all.
       if [[ $CHECK_BLESS == 'true' ]]; then
+        echo 'fixing some markdown lint errors:'
         npx --yes markdownlint-cli@0.48.0 --fix '**.md'
       fi
+      echo 'checking markdown lints:'
       npx --yes markdownlint-cli@0.48.0 '**.md'
       ;;
 
     markdown-style)
       if [[ $CHECK_BLESS == 'true' ]]; then
+        echo 'fixing some markdown style errors:'
         npx --yes prettier@3.9.10 --write '**/*.md'
       fi
+      echo 'checking markdown style:'
       npx --yes prettier@3.9.10 --check '**/*.md'
       ;;
 
@@ -272,7 +287,7 @@ for cmd in "$@"; do
     # This is a special check which can be run after any other checks.
     # It isn't in the default list of all checks, to make testing modified files easier.
     empty-diff)
-      echo "Checking for file changes since the last git commit:"
+      echo 'Checking for file changes since the last git commit:'
       git diff --exit-code
       ;;
 
