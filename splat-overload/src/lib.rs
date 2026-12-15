@@ -46,7 +46,11 @@
 //! # }
 //! ```
 //!
-//! FIXME: document the resulting template we're trying to generate.
+//! ### Generated Code
+//!
+//! FIXME: summarize or link to the templates we're trying to generate, see ticket #91.
+//!
+//! Detailed macro output is available in `*.macro-rs` files in this repository.
 
 use std::fmt;
 
