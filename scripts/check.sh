@@ -88,7 +88,7 @@ for cmd in "$@"; do
       ;;
 
     publish-dry-run)
-      cargo publish --dry-run
+      cargo publish --dry-run --allow-dirty
       ;;
 
     macro-rust)
