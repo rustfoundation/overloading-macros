@@ -7,6 +7,132 @@ extern crate std;
 use std::prelude::rust_2024::*;
 use splat_overload::overload;
 struct Test;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait MethodArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl MethodArgs<Test> for (i32,) {
+    type Output = ();
+    fn call(self, this: &Test) -> Self::Output {
+        let _x = self.0;
+        this.__method_impl_0(_x)
+    }
+}
+impl MethodArgs<Test> for (f64,) {
+    type Output = ();
+    fn call(self, this: &Test) -> Self::Output {
+        let _x = self.0;
+        this.__method_impl_1(_x)
+    }
+}
+impl MethodArgs<Test> for (f64, i32) {
+    type Output = ();
+    fn call(self, this: &Test) -> Self::Output {
+        let _x = self.0;
+        let _y = self.1;
+        this.__method_impl_2(_x, _y)
+    }
+}
+impl Test {
+    fn __method_impl_0(&self, _x: i32) -> () {
+        {}
+    }
+    fn __method_impl_1(&self, _x: f64) -> () {
+        {}
+    }
+    fn __method_impl_2(&self, _x: f64, _y: i32) -> () {
+        {}
+    }
+    fn method<T: MethodArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait AssocArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl AssocArgs<Test> for (i32,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _x = self.0;
+        Test::__assoc_impl_0(_x)
+    }
+}
+impl AssocArgs<Test> for (f64,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _x = self.0;
+        Test::__assoc_impl_1(_x)
+    }
+}
+impl AssocArgs<Test> for (f64, i32) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _x = self.0;
+        let _y = self.1;
+        Test::__assoc_impl_2(_x, _y)
+    }
+}
+impl Test {
+    fn __assoc_impl_0(_x: i32) -> () {
+        {}
+    }
+    fn __assoc_impl_1(_x: f64) -> () {
+        {}
+    }
+    fn __assoc_impl_2(_x: f64, _y: i32) -> () {
+        {}
+    }
+    fn assoc<T: AssocArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
+        args.call()
+    }
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait Free_fnArgs: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl Free_fnArgs for () {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        {}
+    }
+}
+impl Free_fnArgs for (f64,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _x = self.0;
+        {}
+    }
+}
+impl Free_fnArgs for (f64, i32) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _x = self.0;
+        let _y = self.1;
+        {}
+    }
+}
+fn free_fn<T: Free_fnArgs>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
 fn main() {
     let test = Test;
     test.method();

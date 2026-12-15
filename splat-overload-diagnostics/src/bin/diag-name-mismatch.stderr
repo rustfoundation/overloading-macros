@@ -1,4 +1,31 @@
-error: proc macro panicked
+error: all overloads must have the same name, got method and method_different_name
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:12:12
+   |
+LL |         fn method_different_name(&self, _x: f64) {}
+   |            ^^^^^^^^^^^^^^^^^^^^^
+
+error: all overloads must have the same name, got assoc and assoc_different_name
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:20:12
+   |
+LL |         fn assoc_different_name(_x: f64) {}
+   |            ^^^^^^^^^^^^^^^^^^^^
+
+error: all overloads must have the same name, got free_fn and free_fn_different_name
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:27:8
+   |
+LL |     fn free_fn_different_name(_x: f64) {}
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: missing overload for arguments `()`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:33:10
+   |
+LL |     test.method();
+   |          ^^^^^^ the argument types `()` do not match any overload
+   |
+   = help: the trait `MethodArgs<Test>` is not implemented for `()`
+   = note: check for missing or extra arguments, and check argument types
+   = note: consider adding a new overload in the overload! { ... } block
+help: the following other types implement trait `MethodArgs<R>`
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:9:1
    |
 LL | / overload! {
@@ -7,43 +34,12 @@ LL | |         fn method(&self, _x: i32) {}
 LL | |         fn method_different_name(&self, _x: f64) {}
 ...  |
 LL | | }
-   | |_^
-   |
-   = help: message: all overloads must have the same name, got method and method_different_name
-
-error: proc macro panicked
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:17:1
-   |
-LL | / overload! {
-LL | |     impl Test {
-LL | |         fn assoc(_x: i32) {}
-LL | |         fn assoc_different_name(_x: f64) {}
-...  |
-LL | | }
-   | |_^
-   |
-   = help: message: all overloads must have the same name, got assoc and assoc_different_name
-
-error: proc macro panicked
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:25:1
-   |
-LL | / overload! {
-LL | |     fn free_fn() {}
-LL | |     fn free_fn_different_name(_x: f64) {}
-LL | |     fn free_fn_other_name(_x: f64, _y: i32) {}
-LL | | }
-   | |_^
-   |
-   = help: message: all overloads must have the same name, got free_fn and free_fn_different_name
-
-error[E0599]: no method named `method` found for struct `Test` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:33:10
-   |
-LL | struct Test;
-   | ----------- method `method` not found for this struct
-...
-LL |     test.method();
-   |          ^^^^^^ method not found in `Test`
+   | | ^
+   | | |
+   | | `(f64, i32)`
+   | |_`(f64,)`
+   |   `(i32,)`
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0599]: no method named `method_different_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:34:10
@@ -63,14 +59,40 @@ LL | struct Test;
 LL |     test.method_other_name(1.0, -2);
    |          ^^^^^^^^^^^^^^^^^ method not found in `Test`
 
-error[E0599]: no associated function or constant named `assoc` found for struct `Test` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:37:11
+error[E0277]: missing overload for arguments `()`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:37:5
    |
-LL | struct Test;
-   | ----------- associated function or constant `assoc` not found for this struct
-...
 LL |     Test::assoc();
-   |           ^^^^^ associated function or constant not found in `Test`
+   |     ^^^^^^^^^^^ the argument types `()` do not match any overload
+   |
+   = help: the trait `AssocArgs<Test>` is not implemented for `()`
+   = note: check for missing or extra arguments, and check argument types
+   = note: consider adding a new overload in the overload! { ... } block
+help: the following other types implement trait `AssocArgs<R>`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:17:1
+   |
+LL | / overload! {
+LL | |     impl Test {
+LL | |         fn assoc(_x: i32) {}
+LL | |         fn assoc_different_name(_x: f64) {}
+...  |
+LL | | }
+   | | ^
+   | | |
+   | | `(f64, i32)`
+   | |_`(f64,)`
+   |   `(i32,)`
+note: required by a bound in `Test::assoc`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:17:1
+   |
+LL | / overload! {
+LL | |     impl Test {
+LL | |         fn assoc(_x: i32) {}
+LL | |         fn assoc_different_name(_x: f64) {}
+...  |
+LL | | }
+   | |_^ required by this bound in `Test::assoc`
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0599]: no associated function or constant named `assoc_different_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:38:11
@@ -90,24 +112,31 @@ LL | struct Test;
 LL |     Test::assoc_other_name(1.0, -2);
    |           ^^^^^^^^^^^^^^^^ associated function or constant not found in `Test`
 
-error[E0425]: cannot find function `free_fn` in this scope
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:41:5
+error[E0277]: missing overload for arguments `()`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:37:5
    |
-LL |     free_fn();
-   |     ^^^^^^^ not found in this scope
-
-error[E0425]: cannot find function `free_fn_different_name` in this scope
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:42:5
+LL |     Test::assoc();
+   |     ^^^^^^^^^^^^^ the argument types `()` do not match any overload
    |
-LL |     free_fn_different_name(1.0);
-   |     ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
-
-error[E0425]: cannot find function `free_fn_other_name` in this scope
-  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:43:5
+   = help: the trait `AssocArgs<Test>` is not implemented for `()`
+   = note: check for missing or extra arguments, and check argument types
+   = note: consider adding a new overload in the overload! { ... } block
+help: the following other types implement trait `AssocArgs<R>`
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:17:1
    |
-LL |     free_fn_other_name(1.0, -2);
-   |     ^^^^^^^^^^^^^^^^^^ not found in this scope
+LL | / overload! {
+LL | |     impl Test {
+LL | |         fn assoc(_x: i32) {}
+LL | |         fn assoc_different_name(_x: f64) {}
+...  |
+LL | | }
+   | | ^
+   | | |
+   | | `(f64, i32)`
+   | |_`(f64,)`
+   |   `(i32,)`
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-Some errors have detailed explanations: E0425, E0599.
-For more information about an error, try `rustc --explain E0425`.
-error: could not compile `splat-overload-diagnostics` (bin "diag-name-mismatch") due to 12 previous errors
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `splat-overload-diagnostics` (bin "diag-name-mismatch") due to 10 previous errors
