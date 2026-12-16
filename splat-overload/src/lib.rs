@@ -251,7 +251,19 @@ impl Parse for OverloadInput {
         } else {
             let mut functions = Vec::new();
             while !input.is_empty() {
-                functions.push(input.parse::<ItemFn>()?);
+                match input.parse::<syn::Item>() {
+                    Ok(syn::Item::Fn(func)) => functions.push(func),
+                    Ok(non_fn_item) => {
+                        return Err(syn::Error::new(
+                            non_fn_item.span(),
+                            format!(
+                                "overload! impl block may only contain fn items, got: {:?}",
+                                non_fn_item
+                            ),
+                        ));
+                    }
+                    Err(e) => return Err(e),
+                }
             }
             Ok(OverloadInput::Functions(functions))
         }
