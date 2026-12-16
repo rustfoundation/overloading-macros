@@ -52,6 +52,11 @@
 //!
 //! Detailed macro output is available in `*.macro-rs` files in this repository.
 
+// This should be stabilized soon (#166361), if it takes a long time, there are
+// alternative character-based APIs that are already riding the release train.
+#![feature(word_to_titlecase)]
+#![allow(unstable_features)]
+
 use std::fmt;
 
 use proc_macro::TokenStream;
@@ -245,19 +250,7 @@ impl Parse for OverloadInput {
 
 /// Returns a unique trait name for the supplied function name.
 fn trait_name_for(fn_name: &syn::Ident) -> syn::Ident {
-    quote::format_ident!(
-        "{}Args",
-        fn_name
-            .to_string()
-            .chars()
-            .enumerate()
-            .map(|(i, c)| if i == 0 {
-                c.to_uppercase().next().unwrap()
-            } else {
-                c
-            })
-            .collect::<String>()
-    )
+    quote::format_ident!("{}Args", &fn_name.to_string().word_to_titlecase())
 }
 
 /// Collects the argument types, names, and indices from a function signature.
