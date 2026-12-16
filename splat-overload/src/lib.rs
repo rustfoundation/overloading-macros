@@ -56,6 +56,16 @@
 // alternative character-based APIs that are already riding the release train.
 #![feature(word_to_titlecase)]
 #![allow(unstable_features)]
+// We don't want panics in our macro code.
+#![deny(
+    // Return partial/wrong macro output with a compile_error!(), instead of a panicking and
+    // returning no macro output.
+    clippy::panic,
+    // This is ok to use during development, but shouldn't be merged into the main branch.
+    clippy::unimplemented,
+    // Use expect!() or unreachable!() instead, with a reason why a panic can never happen.
+    clippy::unwrap_used
+)]
 
 use std::fmt;
 
