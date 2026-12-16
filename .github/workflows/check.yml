@@ -124,8 +124,8 @@ jobs:
 
   cpp-overload-test-ok:
     name: 9. Check C++ overloads
-    # Ubuntu 26.04 is needed for C++23 standard library features.
-    runs-on: ubuntu-26.04
+    # Ubuntu 26.04 or later is needed for C++23 standard library features.
+    runs-on: ubuntu-latest
     needs:
       - build-rust
     steps:
@@ -141,7 +141,7 @@ jobs:
 
   cpp-overload-test-fail:
     name: 10. Must-fail C++ overloads
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     # Don't run unless the test crate has built successfully, crates are always built for examples.
     needs:
       - cpp-overload-test-ok
