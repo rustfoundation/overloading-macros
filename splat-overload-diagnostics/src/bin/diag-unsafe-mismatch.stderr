@@ -1,0 +1,112 @@
+error: proc macro panicked
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:8:1
+   |
+LL | / overload! {
+LL | |     unsafe fn read(ptr: *const i32) -> i32 { unsafe { *ptr } }
+LL | |     unsafe fn read(ptr: *const i32, offset: usize) -> i32 { unsafe { *ptr.add(offset) } }
+LL | |     fn read(ref_: &i32) -> i32 { *ref_ }
+LL | | }
+   | |_^
+   |
+   = help: message: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mix of safe and unsafe overloads for read
+
+error: proc macro panicked
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:14:1
+   |
+LL | / overload! {
+LL | |     impl Reader {
+LL | |         unsafe fn get(&self, ptr: *const i32) -> i32 { unsafe { *ptr } }
+LL | |         unsafe fn get(&self, ptr: *const i32, offset: usize) -> i32 { unsafe { *ptr.add(offset) } }
+...  |
+LL | | }
+   | |_^
+   |
+   = help: message: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mix of safe and unsafe overloads for get
+
+error[E0425]: cannot find function `read` in this scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:28:9
+   |
+LL |         read(ptr);
+   |         ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+LL + use std::fs::read;
+   |
+LL + use std::ptr::read;
+   |
+LL + use core::ptr::read;
+   |
+
+error[E0425]: cannot find function `read` in this scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:31:9
+   |
+LL |         read(ptr, 0);
+   |         ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+LL + use std::fs::read;
+   |
+LL + use std::ptr::read;
+   |
+LL + use core::ptr::read;
+   |
+
+error[E0425]: cannot find function `read` in this scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:33:5
+   |
+LL |     read(ref_);
+   |     ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+LL + use std::fs::read;
+   |
+LL + use std::ptr::read;
+   |
+LL + use core::ptr::read;
+   |
+
+error[E0599]: no method named `get` found for struct `Reader` in the current scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:36:16
+   |
+LL | struct Reader;
+   | ------------- method `get` not found for this struct
+...
+LL |         Reader.get(ptr);
+   |                ^^^ method not found in `Reader`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `get`, perhaps you need to implement it:
+           candidate #1: `SliceIndex`
+
+error[E0599]: no method named `get` found for struct `Reader` in the current scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:39:16
+   |
+LL | struct Reader;
+   | ------------- method `get` not found for this struct
+...
+LL |         Reader.get(ptr, 0);
+   |                ^^^ method not found in `Reader`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `get`, perhaps you need to implement it:
+           candidate #1: `SliceIndex`
+
+error[E0599]: no method named `get` found for struct `Reader` in the current scope
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:41:12
+   |
+LL | struct Reader;
+   | ------------- method `get` not found for this struct
+...
+LL |     Reader.get(ref_);
+   |            ^^^ method not found in `Reader`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `get`, perhaps you need to implement it:
+           candidate #1: `SliceIndex`
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `splat-overload-diagnostics` (bin "diag-unsafe-mismatch") due to 8 previous errors

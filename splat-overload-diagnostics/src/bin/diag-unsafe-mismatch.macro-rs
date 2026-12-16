@@ -1,0 +1,27 @@
+#![feature(prelude_import)]
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features, unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Reader;
+fn main() {
+    let x = 42;
+    let ptr = &raw const x;
+    let ref_ = &x;
+    unsafe {
+        read(ptr);
+    }
+    unsafe {
+        read(ptr, 0);
+    }
+    read(ref_);
+    unsafe {
+        Reader.get(ptr);
+    }
+    unsafe {
+        Reader.get(ptr, 0);
+    }
+    Reader.get(ref_);
+}
