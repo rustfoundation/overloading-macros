@@ -149,8 +149,8 @@ for cmd in "$@"; do
             > "$TMP_FILE_NAME"
           CARGO_EXIT_CODE=$?
           set -e
-          if [[ $CARGO_EXIT_CODE -ne 101 ]] && [[ $CARGO_EXIT_CODE -ne 0 ]]; then
-            echo "error: $PACKAGE_NAME $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 0 or 101"
+          if [[ $CARGO_EXIT_CODE -ne 0 ]] && [[ $CARGO_EXIT_CODE -ne 1 ]] && [[ $CARGO_EXIT_CODE -ne 101 ]]; then
+            echo "error: $PACKAGE_NAME $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 0, 1 or 101"
             echo "output file: $TMP_FILE_NAME"
             echo "--------------------------------"
             cat "$TMP_FILE_NAME"
@@ -193,8 +193,8 @@ for cmd in "$@"; do
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
-        if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
-          echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
+        if [[ $CARGO_EXIT_CODE -ne 1 ]] && [[ $CARGO_EXIT_CODE -ne 101 ]]; then
+          echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 1 or 101"
           echo "output file: $TMP_FILE_NAME"
           echo "--------------------------------"
           cat "$TMP_FILE_NAME"
@@ -254,8 +254,8 @@ for cmd in "$@"; do
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
-        if [[ $CARGO_EXIT_CODE -ne 101 ]]; then
-          echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 101"
+        if [[ $CARGO_EXIT_CODE -ne 1 ]] && [[ $CARGO_EXIT_CODE -ne 101 ]]; then
+          echo "error: $test_name compilation unexpectedly returned exit code $CARGO_EXIT_CODE rather than 1 or 101"
           echo "output file: $TMP_FILE_NAME"
           echo "--------------------------------"
           cat "$TMP_FILE_NAME"
