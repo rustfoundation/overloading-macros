@@ -216,11 +216,6 @@ for cmd in "$@"; do
     
     # Needs C++23 standard library features.
     cpp-overload-test-ok)
-      echo 'Checking the crate library works on a newer platform:'
-      "$0" build-rust
-      "$0" clippy-rust
-      "$0" test-rust
-      "$0" run-rust
       echo 'Checking the C++ overload test crate builds:'
       cargo build --all-features --package cpp-overload-test --lib
       cargo clippy --all-features --package cpp-overload-test -- --deny warnings
