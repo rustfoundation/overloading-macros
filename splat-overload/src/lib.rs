@@ -137,21 +137,35 @@ fn check_overload_receiver_kind(
 /// All the overloads are dispatched through a single function, which can only be safe or unsafe.
 /// A safe dispatch function would let safe code call the unsafe overloads.
 ///
+/// Returns `TokenStream` error(s) with the span(s) of mismatching safeties.
+///
 /// FIXME: mixed safe and unsafe overloads can't be supported using the trait-on-receiver-wrapper
 /// strategy, because trait method impls can't differ in safety. An ergonomic solution will likely
 /// require compiler support.
-fn check_overload_unsafety(functions: &[ItemFn]) -> Option<Token![unsafe]> {
+fn check_overload_unsafety(
+    functions: &[ItemFn],
+) -> (Option<Token![unsafe]>, Vec<proc_macro2::TokenStream>) {
     let first_unsafety = functions[0].sig.unsafety;
     for func in functions {
         if func.sig.unsafety.is_some() != first_unsafety.is_some() {
-            panic!(
-                "all overloads must have the same safety (all `unsafe fn`, or all `fn`), \
-                got a mix of safe and unsafe overloads for {}",
-                func.sig.ident
+            return (
+                first_unsafety,
+                vec ![
+                    syn::Error::new(
+                        func.sig.ident.span(),
+                        format!(
+                            "all overloads must have the same safety (all `unsafe fn`, or all `fn`), \
+                            got a mixed safety for {}: {:?} and {}: {:?}",
+                            functions[0].sig.ident, first_unsafety, func.sig.ident, func.sig.unsafety,
+                        ),
+                    )
+                    .to_compile_error(),
+                ],
             );
         }
     }
-    first_unsafety
+
+    (first_unsafety, Vec::new())
 }
 
 /// Wraps `call` in an `unsafe` block if the overloads are unsafe.
@@ -284,8 +298,9 @@ fn generate_free_functions(functions: Vec<ItemFn>) -> TokenStream {
     let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
-    // Check all the overloads have the same safety, if not, panic.
-    let unsafety = check_overload_unsafety(&functions);
+    // Check all the overloads have the same safety, if not, add an error to the (incorrect)
+    // generated code.
+    let (unsafety, unsafety_error) = check_overload_unsafety(&functions);
     let dispatch_call = wrap_unsafe_call(unsafety, quote! { args.call() });
 
     let mut impls = Vec::new();
@@ -318,7 +333,9 @@ fn generate_free_functions(functions: Vec<ItemFn>) -> TokenStream {
             #unsafety fn call(self) -> Self::Output;
         }
 
+        #(#unsafety_error)*
         #(#fn_name_error)*
+
         #(#impls)*
 
         #unsafety fn #fn_name<T: #trait_name>(#[rustc_splat] args: T) -> T::Output {
@@ -384,8 +401,9 @@ fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream 
     // Check all the receiver kinds match, if not, add an error to the (incorrect) generated code.
     let (receiver_kind, receiver_kind_error) = check_overload_receiver_kind(&functions);
 
-    // Check all the overloads have the same safety, if not, panic.
-    let unsafety = check_overload_unsafety(&functions);
+    // Check all the overloads have the same safety, if not, add an error to the (incorrect)
+    // generated code.
+    let (unsafety, unsafety_error) = check_overload_unsafety(&functions);
 
     // Generate fragments used to generate the trait impmentation.
     // The generic type used for the `this` argument pseudo-receiver.
@@ -471,6 +489,7 @@ fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream 
             #unsafety fn call(self #this_generic_ty) -> Self::Output;
         }
 
+        #(#unsafety_error)*
         #(#fn_name_error)*
         #(#receiver_kind_error)*
 
