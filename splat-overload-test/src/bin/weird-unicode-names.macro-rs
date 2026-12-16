@@ -1,0 +1,175 @@
+#![feature(prelude_import)]
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+#![allow(uncommon_codepoints)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait 农历新年Args: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl 农历新年Args for (i32,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _年 = self.0;
+        {}
+    }
+}
+impl 农历新年Args for (Vec<i32>,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _年 = self.0;
+        {}
+    }
+}
+fn 农历新年<T: 农历新年Args>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
+struct 农历;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait 新年Args<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl 新年Args<农历> for (i32,) {
+    type Output = ();
+    fn call(self, this: &农历) -> Self::Output {
+        let _年 = self.0;
+        this.__新年_impl_0(_年)
+    }
+}
+impl 新年Args<农历> for (Vec<i32>,) {
+    type Output = ();
+    fn call(self, this: &农历) -> Self::Output {
+        let _年 = self.0;
+        this.__新年_impl_1(_年)
+    }
+}
+impl 农历 {
+    fn __新年_impl_0(&self, _年: i32) -> () {
+        {}
+    }
+    fn __新年_impl_1(&self, _年: Vec<i32>) -> () {
+        {}
+    }
+    fn 新年<T: 新年Args<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait ὈδυσσεύςArgs: std::marker::Tuple {
+    type Output;
+    fn call(self) -> Self::Output;
+}
+impl ὈδυσσεύςArgs for (i32,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _ς = self.0;
+        {}
+    }
+}
+impl ὈδυσσεύςArgs for (Vec<i32>,) {
+    type Output = ();
+    fn call(self) -> Self::Output {
+        let _ς = self.0;
+        {}
+    }
+}
+fn ὀδυσσεύς<T: ὈδυσσεύςArgs>(#[rustc_splat] args: T) -> T::Output {
+    args.call()
+}
+struct Ὀδυ;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait ΣσεArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl ΣσεArgs<Ὀδυ> for (i32,) {
+    type Output = ();
+    fn call(self, this: &Ὀδυ) -> Self::Output {
+        let _ύς = self.0;
+        this.__σσε_impl_0(_ύς)
+    }
+}
+impl ΣσεArgs<Ὀδυ> for (Vec<i32>,) {
+    type Output = ();
+    fn call(self, this: &Ὀδυ) -> Self::Output {
+        let _ύς = self.0;
+        this.__σσε_impl_1(_ύς)
+    }
+}
+impl Ὀδυ {
+    fn __σσε_impl_0(&self, _ύς: i32) -> () {
+        {}
+    }
+    fn __σσε_impl_1(&self, _ύς: Vec<i32>) -> () {
+        {}
+    }
+    fn σσε<T: ΣσεArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
+fn main() {
+    农历新年(42);
+    农历新年(
+        ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                [42, 43, 44],
+            ),
+        ),
+    );
+    let n = 农历;
+    n.新年(42);
+    n.新年(
+        ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                [42, 43, 44],
+            ),
+        ),
+    );
+    ὀδυσσεύς(42);
+    ὀδυσσεύς(
+        ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                [42, 43, 44],
+            ),
+        ),
+    );
+    let o = Ὀδυ;
+    o.σσε(42);
+    o.σσε(
+        ::alloc::boxed::box_assume_init_into_vec_unsafe(
+            ::alloc::intrinsics::write_box_via_move(
+                ::alloc::boxed::Box::new_uninit(),
+                [42, 43, 44],
+            ),
+        ),
+    );
+}
