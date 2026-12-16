@@ -103,19 +103,32 @@ fn check_overload_names(
 }
 
 /// Checks that all the overloaded functions have the same receiver kind.
-fn check_overload_receiver_kind(functions: &[ItemFn]) -> ReceiverKind {
+/// Returns `TokenStream` error(s) with the span(s) of the mismatching receiver kinds.
+fn check_overload_receiver_kind(
+    functions: &[ItemFn],
+) -> (ReceiverKind, Vec<proc_macro2::TokenStream>) {
     let first_receiver = ReceiverKind::from_args(&functions[0].sig.inputs.first());
     for func in functions {
         let next_receiver = ReceiverKind::from_args(&func.sig.inputs.first());
         if next_receiver != first_receiver {
-            panic!(
-                "all overloads must have the same receiver kind \
-                (&self, &mut self, self, or no receiver), got {}: {:?} and {}: {:?}",
-                functions[0].sig.ident, first_receiver, func.sig.ident, next_receiver
+            return (
+                first_receiver,
+                vec![
+                    syn::Error::new(
+                        func.sig.ident.span(),
+                        format!(
+                            "all overloads must have the same receiver kind \
+                            (&self, &mut self, self, or no receiver), got {}: {:?} and {}: {:?}",
+                            functions[0].sig.ident, first_receiver, func.sig.ident, next_receiver,
+                        ),
+                    )
+                    .to_compile_error(),
+                ],
             );
         }
     }
-    first_receiver
+
+    (first_receiver, Vec::new())
 }
 
 /// Checks that all the overloaded functions are either `unsafe` or safe, and returns the `unsafe`
@@ -368,8 +381,8 @@ fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream 
     let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
-    // Check all the receiver kinds match, if not, panic.
-    let receiver_kind = check_overload_receiver_kind(&functions);
+    // Check all the receiver kinds match, if not, add an error to the (incorrect) generated code.
+    let (receiver_kind, receiver_kind_error) = check_overload_receiver_kind(&functions);
 
     // Check all the overloads have the same safety, if not, panic.
     let unsafety = check_overload_unsafety(&functions);
@@ -459,6 +472,8 @@ fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream 
         }
 
         #(#fn_name_error)*
+        #(#receiver_kind_error)*
+
         #(#impls)*
 
         impl #self_ty {
