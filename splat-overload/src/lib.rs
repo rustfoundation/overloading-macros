@@ -70,7 +70,7 @@
 use std::fmt;
 
 use proc_macro::TokenStream;
-use quote::quote;
+use quote::{ToTokens, quote};
 use syn::{
     FnArg, Ident, ImplItem, Index, Item, ItemFn, ItemImpl, Pat, Result, ReturnType, Token, Type,
     parse::{Parse, ParseStream},
@@ -219,7 +219,7 @@ impl Parse for OverloadInput {
                         item_impl.self_ty.span(),
                         format!(
                             "overload! impl block must use a plain type name, got {:?}",
-                            self_ty
+                            self_ty.into_token_stream().to_string(),
                         ),
                     ));
                 }
@@ -241,7 +241,7 @@ impl Parse for OverloadInput {
                         item.span(),
                         format!(
                             "overload! impl block may only contain fn items, got: {:?}",
-                            item
+                            item.into_token_stream().to_string(),
                         ),
                     )),
                 })
@@ -258,7 +258,7 @@ impl Parse for OverloadInput {
                             non_fn_item.span(),
                             format!(
                                 "overload! impl block may only contain fn items, got: {:?}",
-                                non_fn_item
+                                non_fn_item.into_token_stream().to_string(),
                             ),
                         ));
                     }
