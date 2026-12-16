@@ -1,0 +1,22 @@
+#![feature(prelude_import)]
+#![feature(splat, tuple_trait)]
+#![allow(incomplete_features)]
+#![allow(unused_braces)]
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use splat_overload::overload;
+struct Struct;
+fn main() {
+    function(1_i32);
+    function(1.0_f64);
+    not_overloaded_function(&1_i32);
+    let _a: bool = REQUIRED_FREE;
+    let _b: Alias = 1_i32;
+    let s = Struct;
+    s.method(1_i32);
+    s.method(1.0_f64);
+    s.not_overloaded_method(&1_i32);
+    let _a: bool = Struct::REQUIRED;
+    let _b: Struct::Assoc = 1_i32;
+}
