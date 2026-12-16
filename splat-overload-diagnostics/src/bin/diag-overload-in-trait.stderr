@@ -1,0 +1,20 @@
+error: expected `fn`
+  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:8:5
+   |
+LL |     trait Trait {
+   |     ^^^^^
+
+error[E0428]: the name `MethodArgs` is defined multiple times
+  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:28:1
+   |
+LL | overload! {
+   | --------- previous definition of the trait `MethodArgs` here
+...
+LL | overload! {
+   | ^^^^^^^^^ `MethodArgs` redefined here
+   |
+   = note: `MethodArgs` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0428`.
+error: could not compile `splat-overload-diagnostics` (bin "diag-overload-in-trait") due to 2 previous errors
