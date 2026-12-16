@@ -18,4 +18,37 @@ use std::marker::PhantomData;
 #[expect(dead_code, reason = "Incompatible overloads can't be used")]
 struct StdStack(*mut c_void, PhantomData<T>);
 type T = std::ffi::c_int;
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait TopArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl TopArgs<StdStack> for () {
+    type Output = ();
+    fn call(self, this: &StdStack) -> Self::Output {
+        this.__top_impl_0()
+    }
+}
+impl TopArgs<StdStack> for () {
+    type Output = ();
+    fn call(self, this: &StdStack) -> Self::Output {
+        this.__top_impl_1()
+    }
+}
+impl StdStack {
+    fn __top_impl_0(&self) -> () {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __top_impl_1(&mut self) -> () {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn top<T: TopArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
 pub fn main() {}

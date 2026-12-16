@@ -1,4 +1,10 @@
-error: proc macro panicked
+error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got begin: &self and begin: &mut self
+  --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:33:12
+   |
+LL |         fn begin(&mut self) where T: Sized {
+   |            ^^^^^
+
+error[E0119]: conflicting implementations of trait `BeginArgs<StdUnorderedMultiset>` for type `()`
   --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:23:1
    |
 LL | / overload! {
@@ -7,8 +13,12 @@ LL | |         /// ### Incompatibilities
 LL | |         ///
 ...  |
 LL | | }
-   | |_^
+   | | ^
+   | | |
+   | |_first implementation here
+   |   conflicting implementation for `()`
    |
-   = help: message: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got begin: &self and begin: &mut self
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error: could not compile `cpp-overload-test` (example "stdcpp-unordered-multiset") due to 1 previous error
+For more information about this error, try `rustc --explain E0119`.
+error: could not compile `cpp-overload-test` (example "stdcpp-unordered-multiset") due to 2 previous errors

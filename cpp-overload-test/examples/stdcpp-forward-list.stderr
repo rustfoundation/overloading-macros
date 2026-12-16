@@ -1,15 +1,30 @@
-error: proc macro panicked
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:157:1
+error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got front: &self and front: &mut self
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:167:12
    |
-LL | / overload! {
-LL | |     impl StdForwardList {
-LL | |         /// ### Incompatibilities
-LL | |         ///
-...  |
-LL | | }
-   | |_^
+LL |         fn front(&mut self) -> Option<&mut T> where T: Sized {
+   |            ^^^^^
+
+error: missing lifetime in associated type
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:163:35
    |
-   = help: message: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got front: &self and front: &mut self
+LL |         fn front(&self) -> Option<&T> where T: Sized {
+   |                                   ^ this lifetime must come from the implemented type
+...
+LL | }
+   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
+   |
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+
+error: missing lifetime in associated type
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:167:39
+   |
+LL |         fn front(&mut self) -> Option<&mut T> where T: Sized {
+   |                                       ^ this lifetime must come from the implemented type
+...
+LL | }
+   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
+   |
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0119]: conflicting implementations of trait `NewArgs<StdForwardListT>` for type `(usize,)`
   --> cpp-overload-test/examples/stdcpp-forward-list.rs:35:1
@@ -44,4 +59,4 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.
-error: could not compile `cpp-overload-test` (example "stdcpp-forward-list") due to 3 previous errors
+error: could not compile `cpp-overload-test` (example "stdcpp-forward-list") due to 5 previous errors
