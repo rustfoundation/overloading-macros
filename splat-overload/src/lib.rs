@@ -214,18 +214,23 @@ impl Parse for OverloadInput {
                 .items
                 .into_iter()
                 .map(|item| match item {
-                    syn::ImplItem::Fn(impl_fn) => syn::ItemFn {
+                    syn::ImplItem::Fn(impl_fn) => Ok(syn::ItemFn {
                         attrs: impl_fn.attrs,
                         vis: impl_fn.vis,
                         sig: impl_fn.sig,
                         block: Box::new(impl_fn.block),
-                    },
-                    _ => panic!(
-                        "overload! impl block may only contain fn items, got: {:?}",
-                        item
-                    ),
+                    }),
+                    // We don't want to passthrough other items into the impl block (#94), because
+                    // that is much less ergonomic.
+                    _ => Err(syn::Error::new(
+                        item.span(),
+                        format!(
+                            "overload! impl block may only contain fn items, got: {:?}",
+                            item
+                        ),
+                    )),
                 })
-                .collect();
+                .collect::<Result<Vec<syn::ItemFn>>>()?;
 
             Ok(OverloadInput::Methods { self_ty, functions })
         } else {
