@@ -72,7 +72,7 @@ use std::fmt;
 use proc_macro::TokenStream;
 use quote::quote;
 use syn::{
-    FnArg, ItemFn, Pat, Result, Token,
+    FnArg, Ident, ImplItem, Index, Item, ItemFn, ItemImpl, Pat, Result, ReturnType, Token, Type,
     parse::{Parse, ParseStream},
     parse_macro_input,
     spanned::Spanned,
@@ -85,7 +85,7 @@ enum OverloadInput {
     /// FIXME: this should be refactored into separate Method and AssociatedFn variants
     Methods {
         /// The impl (Self) type.
-        self_ty: syn::Ident,
+        self_ty: Ident,
         functions: Vec<ItemFn>,
     },
 }
@@ -201,10 +201,10 @@ impl Parse for OverloadInput {
     /// Parse the input list of functions into different function kind variants.
     fn parse(input: ParseStream) -> Result<Self> {
         if input.peek(Token![impl]) {
-            let item_impl: syn::ItemImpl = input.parse()?;
+            let item_impl: ItemImpl = input.parse()?;
 
             let self_ty = match &*item_impl.self_ty {
-                syn::Type::Path(type_path) => type_path
+                Type::Path(type_path) => type_path
                     .path
                     .segments
                     .last()
@@ -229,7 +229,7 @@ impl Parse for OverloadInput {
                 .items
                 .into_iter()
                 .map(|item| match item {
-                    syn::ImplItem::Fn(impl_fn) => Ok(syn::ItemFn {
+                    ImplItem::Fn(impl_fn) => Ok(ItemFn {
                         attrs: impl_fn.attrs,
                         vis: impl_fn.vis,
                         sig: impl_fn.sig,
@@ -245,14 +245,14 @@ impl Parse for OverloadInput {
                         ),
                     )),
                 })
-                .collect::<Result<Vec<syn::ItemFn>>>()?;
+                .collect::<Result<Vec<ItemFn>>>()?;
 
             Ok(OverloadInput::Methods { self_ty, functions })
         } else {
             let mut functions = Vec::new();
             while !input.is_empty() {
-                match input.parse::<syn::Item>() {
-                    Ok(syn::Item::Fn(func)) => functions.push(func),
+                match input.parse::<Item>() {
+                    Ok(Item::Fn(func)) => functions.push(func),
                     Ok(non_fn_item) => {
                         return Err(syn::Error::new(
                             non_fn_item.span(),
@@ -271,7 +271,7 @@ impl Parse for OverloadInput {
 }
 
 /// Returns a unique trait name for the supplied function name.
-fn trait_name_for(fn_name: &syn::Ident) -> syn::Ident {
+fn trait_name_for(fn_name: &Ident) -> Ident {
     quote::format_ident!("{}Args", &fn_name.to_string().word_to_titlecase())
 }
 
@@ -302,7 +302,7 @@ fn collect_args(
             };
             arg_names.push(arg_name);
 
-            let idx = syn::Index::from(index);
+            let idx = Index::from(index);
             arg_indices.push(quote! { self.#idx });
             index += 1;
         }
@@ -314,8 +314,8 @@ fn collect_args(
 /// Returns the output type for a function signature, replacing the default type with `()`.
 fn output_ty_for(func: &ItemFn) -> proc_macro2::TokenStream {
     match &func.sig.output {
-        syn::ReturnType::Default => quote! { () },
-        syn::ReturnType::Type(_, ty) => quote! { #ty },
+        ReturnType::Default => quote! { () },
+        ReturnType::Type(_, ty) => quote! { #ty },
     }
 }
 
@@ -429,7 +429,7 @@ impl fmt::Debug for ReceiverKind {
 }
 
 /// Generates the overladed trait code for a list of methods or associated functions.
-fn generate_methods(self_ty: syn::Ident, functions: Vec<ItemFn>) -> TokenStream {
+fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
     let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
