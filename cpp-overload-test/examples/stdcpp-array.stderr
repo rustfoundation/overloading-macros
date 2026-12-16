@@ -1,61 +1,30 @@
-error: proc macro panicked
-  --> cpp-overload-test/examples/stdcpp-array.rs:85:1
+error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got at: &mut self and at: &self
+  --> cpp-overload-test/examples/stdcpp-array.rs:107:12
    |
-LL | / overload! {
-LL | |     impl StdArray3 {
-LL | |         /// Get a mutable reference to the element at `pos`.
-LL | |         ///
-...  |
-LL | | }
-   | |_^
-   |
-   = help: message: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got at: &mut self and at: &self
+LL |         fn at(&self, _pos: usize) -> &T {
+   |            ^^
 
-error[E0425]: cannot find type `N` in this scope
-  --> cpp-overload-test/examples/stdcpp-array.rs:68:31
+error: missing lifetime in associated type
+  --> cpp-overload-test/examples/stdcpp-array.rs:102:42
    |
-LL |         fn new() -> StdArrayN<N> {
-   |                               ^ not found in this scope
+LL |         fn at(&mut self, _pos: usize) -> &mut T {
+   |                                          ^ this lifetime must come from the implemented type
+...
+LL | }
+   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
-note: similarly named type alias `T` defined here
-  --> cpp-overload-test/examples/stdcpp-array.rs:35:1
-   |
-LL | type T = std::ffi::c_int;
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-help: a type alias with a similar name exists
-   |
-LL -         fn new() -> StdArrayN<N> {
-LL +         fn new() -> StdArrayN<T> {
-   |
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
-error[E0425]: cannot find type `N` in this scope
-  --> cpp-overload-test/examples/stdcpp-array.rs:73:36
+error: missing lifetime in associated type
+  --> cpp-overload-test/examples/stdcpp-array.rs:107:38
    |
-LL |         fn new(_a: T) -> StdArrayN<N> {
-   |                                    ^ not found in this scope
+LL |         fn at(&self, _pos: usize) -> &T {
+   |                                      ^ this lifetime must come from the implemented type
+...
+LL | }
+   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
-note: similarly named type alias `T` defined here
-  --> cpp-overload-test/examples/stdcpp-array.rs:35:1
-   |
-LL | type T = std::ffi::c_int;
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-help: a type alias with a similar name exists
-   |
-LL -         fn new(_a: T) -> StdArrayN<N> {
-LL +         fn new(_a: T) -> StdArrayN<T> {
-   |
-
-error[E0425]: cannot find value `I` in this scope
-  --> cpp-overload-test/examples/stdcpp-array.rs:130:22
-   |
-LL |         &mut array.0[I]
-   |                      ^ not found in this scope
-
-error[E0425]: cannot find value `I` in this scope
-  --> cpp-overload-test/examples/stdcpp-array.rs:135:18
-   |
-LL |         &array.0[I]
-   |                  ^ not found in this scope
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0107]: missing generics for struct `StdArrayN`
   --> cpp-overload-test/examples/stdcpp-array.rs:66:26
@@ -77,6 +46,22 @@ LL |     }
 LL ~ }<const N: usize>
    |
 
-Some errors have detailed explanations: E0107, E0425.
+error[E0119]: conflicting implementations of trait `AtArgs<StdArray3>` for type `(usize,)`
+  --> cpp-overload-test/examples/stdcpp-array.rs:85:1
+   |
+LL | / overload! {
+LL | |     impl StdArray3 {
+LL | |         /// Get a mutable reference to the element at `pos`.
+LL | |         ///
+...  |
+LL | | }
+   | | ^
+   | | |
+   | |_first implementation here
+   |   conflicting implementation for `(usize,)`
+   |
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0119.
 For more information about an error, try `rustc --explain E0107`.
-error: could not compile `cpp-overload-test` (example "stdcpp-array") due to 6 previous errors
+error: could not compile `cpp-overload-test` (example "stdcpp-array") due to 5 previous errors

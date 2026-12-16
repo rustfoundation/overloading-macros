@@ -26,6 +26,39 @@ type T = std::ffi::c_int;
 /// A fake list, with a Rust vector standing in for the C++ list pointer.
 #[expect(dead_code, reason = "Incompatible overloads can't be used")]
 struct StdListX(Vec<T>);
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+)]
+trait BackArgs<R>: std::marker::Tuple {
+    type Output;
+    fn call(self, this: &R) -> Self::Output;
+}
+impl BackArgs<StdListX> for () {
+    type Output = Option<&T>;
+    fn call(self, this: &StdListX) -> Self::Output {
+        this.__back_impl_0()
+    }
+}
+impl BackArgs<StdListX> for () {
+    type Output = Option<&mut T>;
+    fn call(self, this: &StdListX) -> Self::Output {
+        this.__back_impl_1()
+    }
+}
+impl StdListX {
+    fn __back_impl_0(&self) -> Option<&T> {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn __back_impl_1(&mut self) -> Option<&mut T> {
+        { ::core::panicking::todo_default_msg() }
+    }
+    fn back<T: BackArgs<Self>>(&self, #[rustc_splat] args: T) -> T::Output {
+        args.call(self)
+    }
+}
 /// A fake iterator, standing in for `std::list<int>::const_iterator`.
 #[expect(dead_code, reason = "Incompatible overloads can't be used")]
 struct StdListIterY;
