@@ -60,6 +60,7 @@ use syn::{
     FnArg, ItemFn, Pat, Result, Token,
     parse::{Parse, ParseStream},
     parse_macro_input,
+    spanned::Spanned,
 };
 
 enum OverloadInput {
@@ -188,11 +189,25 @@ impl Parse for OverloadInput {
             let item_impl: syn::ItemImpl = input.parse()?;
 
             let self_ty = match &*item_impl.self_ty {
-                syn::Type::Path(type_path) => type_path.path.segments.last().unwrap().ident.clone(),
-                self_ty => panic!(
-                    "overload! impl block must use a plain type name, got {:?}",
-                    self_ty
-                ),
+                syn::Type::Path(type_path) => type_path
+                    .path
+                    .segments
+                    .last()
+                    .expect("valid paths have at least one segment")
+                    .ident
+                    .clone(),
+                // FIXME: support `impl Trait for Type` overloads (#95). For now providing partial
+                // output here would be more confusing than a fatal error, because we'd have to
+                // ignore the `for Type`.
+                self_ty => {
+                    return Err(syn::Error::new(
+                        item_impl.self_ty.span(),
+                        format!(
+                            "overload! impl block must use a plain type name, got {:?}",
+                            self_ty
+                        ),
+                    ));
+                }
             };
 
             let functions = item_impl
