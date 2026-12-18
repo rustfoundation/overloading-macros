@@ -8,7 +8,6 @@
 //! The `cpp!` macro doesn't work here because examples are built separately from `lib.rs`.
 #![feature(splat, tuple_trait, c_size_t)]
 #![allow(incomplete_features)]
-#![allow(unused_braces)]
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

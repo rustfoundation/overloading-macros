@@ -2,7 +2,7 @@
 #![feature(splat)]
 #![feature(tuple_trait)]
 #![allow(incomplete_features)]
-#![allow(unused_braces, clippy::disallowed_names)]
+#![allow(clippy::disallowed_names)]
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

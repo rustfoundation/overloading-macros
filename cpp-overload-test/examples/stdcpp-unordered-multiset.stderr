@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got begin: &self and begin: &mut self
-  --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:33:12
+  --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:32:12
    |
 LL |         fn begin(&mut self) where T: Sized {
    |            ^^^^^
 
 error[E0119]: conflicting implementations of trait `BeginArgs<StdUnorderedMultiset>` for type `()`
-  --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:23:1
+  --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:22:1
    |
 LL | / overload! {
 LL | |     impl StdUnorderedMultiset {
