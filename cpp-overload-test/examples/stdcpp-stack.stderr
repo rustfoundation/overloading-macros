@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got top: &self and top: &mut self
-  --> cpp-overload-test/examples/stdcpp-stack.rs:53:12
+  --> cpp-overload-test/examples/stdcpp-stack.rs:52:12
    |
 LL |         fn top(&mut self) where T: Sized {
    |            ^^^
 
 error[E0119]: conflicting implementations of trait `TopArgs<StdStack>` for type `()`
-  --> cpp-overload-test/examples/stdcpp-stack.rs:22:1
+  --> cpp-overload-test/examples/stdcpp-stack.rs:21:1
    |
 LL | / overload! {
 LL | |     impl StdStack {

@@ -1,5 +1,5 @@
 error: overload! impl block may only contain fn items, got: "trait Trait { fn method(& self, _x : i32); fn method(& self, _x : f64) {} }"
-  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:8:5
+  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:7:5
    |
 LL | /     trait Trait {
 LL | |         // A method without a body which must be implemented.
@@ -9,7 +9,7 @@ LL | |     }
    | |_____^
 
 error[E0428]: the name `MethodArgs` is defined multiple times
-  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:28:1
+  --> splat-overload-diagnostics/src/bin/diag-overload-in-trait.rs:27:1
    |
 LL | overload! {
    | --------- previous definition of the trait `MethodArgs` here

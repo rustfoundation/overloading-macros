@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got front: &self and front: &mut self
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:167:12
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:166:12
    |
 LL |         fn front(&mut self) -> Option<&mut T> where T: Sized {
    |            ^^^^^
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:163:35
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:162:35
    |
 LL |         fn front(&self) -> Option<&T> where T: Sized {
    |                                   ^ this lifetime must come from the implemented type
@@ -16,7 +16,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:167:39
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:166:39
    |
 LL |         fn front(&mut self) -> Option<&mut T> where T: Sized {
    |                                       ^ this lifetime must come from the implemented type
@@ -27,7 +27,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0119]: conflicting implementations of trait `NewArgs<StdForwardListT>` for type `(usize,)`
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:35:1
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:34:1
    |
 LL | / overload! {
 LL | |     impl StdForwardListT {
@@ -43,7 +43,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `NewArgs<StdForwardListT>` for type `(usize, usize)`
-  --> cpp-overload-test/examples/stdcpp-forward-list.rs:35:1
+  --> cpp-overload-test/examples/stdcpp-forward-list.rs:34:1
    |
 LL | / overload! {
 LL | |     impl StdForwardListT {

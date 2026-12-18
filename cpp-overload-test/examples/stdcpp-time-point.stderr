@@ -1,5 +1,5 @@
 error[E0119]: conflicting implementations of trait `NewArgs<StdTimePoint>` for type `(&StdTimePoint,)`
-  --> cpp-overload-test/examples/stdcpp-time-point.rs:35:1
+  --> cpp-overload-test/examples/stdcpp-time-point.rs:34:1
    |
 LL | / overload! {
 LL | |     impl StdTimePoint {

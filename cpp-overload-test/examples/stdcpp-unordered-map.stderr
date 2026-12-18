@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got max_load_factor: &self and max_load_factor: &mut self
-  --> cpp-overload-test/examples/stdcpp-unordered-map.rs:50:12
+  --> cpp-overload-test/examples/stdcpp-unordered-map.rs:49:12
    |
 LL |         fn max_load_factor(&mut self, _ml: f32) {
    |            ^^^^^^^^^^^^^^^
 
 error[E0596]: cannot borrow data in a `&` reference as mutable
-  --> cpp-overload-test/examples/stdcpp-unordered-map.rs:32:1
+  --> cpp-overload-test/examples/stdcpp-unordered-map.rs:31:1
    |
 LL | / overload! {
 LL | |     impl StdUnorderedMap {

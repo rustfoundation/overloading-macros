@@ -1,17 +1,17 @@
 error[E0425]: cannot find type `I` in this scope
-  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:30:51
+  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:29:51
    |
 LL |         fn new<I: Iterator<Item = c_int>>(_first: I, _last: I) -> StdPriorityQueueIter {
    |                                                   ^ not found in this scope
 
 error[E0425]: cannot find type `I` in this scope
-  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:30:61
+  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:29:61
    |
 LL |         fn new<I: Iterator<Item = c_int>>(_first: I, _last: I) -> StdPriorityQueueIter {
    |                                                             ^ not found in this scope
 
 error[E0425]: cannot find type `A` in this scope
-  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:45:51
+  --> cpp-overload-test/examples/stdcpp-priority-queue.rs:44:51
    |
 LL |         fn emplace<A: Into<c_int>>(&mut self, _a: A) {
    |                                                   ^ not found in this scope
