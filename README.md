@@ -62,7 +62,7 @@ Then use the macro to add overloading to your functions or methods.
 
 ```rust
 #![feature(splat, tuple_trait)]
-#![allow(incomplete_features, unused_braces)]
+#![allow(incomplete_features)]
 
 use splat_overload::overload;
 

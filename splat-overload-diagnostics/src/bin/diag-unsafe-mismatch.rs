@@ -1,5 +1,5 @@
 #![feature(splat, tuple_trait)]
-#![allow(incomplete_features, unused_braces)]
+#![allow(incomplete_features)]
 
 use splat_overload::overload;
 

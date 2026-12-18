@@ -1,7 +1,7 @@
 //! This example should be kept in sync with the README.md file.
 
 #![feature(splat, tuple_trait)]
-#![allow(incomplete_features, unused_braces)]
+#![allow(incomplete_features)]
 
 use splat_overload::overload;
 

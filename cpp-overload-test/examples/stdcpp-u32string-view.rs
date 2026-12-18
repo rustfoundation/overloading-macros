@@ -41,7 +41,6 @@
 
 #![feature(splat, tuple_trait, c_size_t)]
 #![allow(incomplete_features)]
-#![allow(unused_braces)]
 
 use splat_overload::overload;
 use std::ffi::{c_size_t, c_void};
