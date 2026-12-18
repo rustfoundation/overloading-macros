@@ -6,7 +6,6 @@
 
 #![feature(splat, tuple_trait)]
 #![allow(incomplete_features)]
-#![allow(unused_braces)]
 
 use splat_overload::overload;
 use std::ffi::c_longlong;

@@ -13,7 +13,6 @@
 //! zero or one `int` arguments for `emplace`.
 #![feature(splat, tuple_trait, c_size_t)]
 #![allow(incomplete_features)]
-#![allow(unused_braces)]
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

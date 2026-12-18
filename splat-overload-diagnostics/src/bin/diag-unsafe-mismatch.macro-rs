@@ -1,6 +1,6 @@
 #![feature(prelude_import)]
 #![feature(splat, tuple_trait)]
-#![allow(incomplete_features, unused_braces)]
+#![allow(incomplete_features)]
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

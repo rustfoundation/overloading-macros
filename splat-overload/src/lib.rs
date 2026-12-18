@@ -13,7 +13,7 @@
 //! The macro supports methods with return values:
 //! ```rust
 //! #![feature(splat, tuple_trait)]
-//! #![allow(incomplete_features, unused_braces)]
+//! #![allow(incomplete_features)]
 //! # #[macro_use] extern crate splat_overload;
 //! use splat_overload::overload;
 //! struct Calculator;
@@ -33,7 +33,7 @@
 //! And free functions:
 //! ```rust
 //! #![feature(splat, tuple_trait)]
-//! #![allow(incomplete_features, unused_braces)]
+//! #![allow(incomplete_features)]
 //! # #[macro_use] extern crate splat_overload;
 //! use splat_overload::overload;
 //! overload! {
