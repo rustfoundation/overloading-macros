@@ -163,7 +163,11 @@ fn check_overload_unsafety(
 ) -> (Option<Token![unsafe]>, Vec<proc_macro2::TokenStream>) {
     let first_unsafety = functions[0].sig.unsafety;
     for func in functions {
-        if func.sig.unsafety.is_some() != first_unsafety.is_some() {
+        // FIXME: most functions are safe by default, but in an `unsafe extern` block, the default
+        // is `unsafe`, and `safe` needs to be specified explicitly. See bug #101.
+        // For now, we are assuming that `unsafe` is the only specifier and `safe` is the default,
+        // because that's what `syn` does.
+        if func.sig.unsafety != first_unsafety {
             return (
                 first_unsafety,
                 vec ![
@@ -187,13 +191,13 @@ fn check_overload_unsafety(
 /// Wraps `call` in an `unsafe` block if the overloads are unsafe.
 /// Safe overloads are left unchanged, to avoid `unused_unsafe` warnings.
 fn wrap_unsafe_call(
+    // FIXME: we also need to handle `unsafe extern { safe fn ... }` correctly here, see bug #101.
     unsafety: Option<Token![unsafe]>,
     call: proc_macro2::TokenStream,
 ) -> proc_macro2::TokenStream {
-    if unsafety.is_some() {
-        quote! { unsafe { #call } }
-    } else {
-        call
+    match unsafety {
+        Some(syn::token::Unsafe { span: _ }) => quote! { unsafe { #call } },
+        None => call,
     }
 }
 
