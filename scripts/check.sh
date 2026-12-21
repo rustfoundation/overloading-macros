@@ -35,7 +35,7 @@ ignore_unstable_output_and_redact_info () {
                       -e 'Checking .*' \
                       -e 'Compiling [^ ]* .*' \
                       -e 'Finished .*' | \
-  sed -E 's|.rs:[0-9]+:[0-9]+|.rs:LL:CC|g'
+  sed -E 's|\.rs:[0-9]+:[0-9]+|.rs:LL:CC|g'
 }
 
 # Remove `--bless` and `--fast` from the command-line arguments, setting the CHECK_BLESS/FAST flags
