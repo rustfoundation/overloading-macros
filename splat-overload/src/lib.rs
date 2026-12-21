@@ -105,7 +105,7 @@ fn check_overload_names(
                     syn::Error::new(
                         func.sig.ident.span(),
                         format!(
-                            "all overloads must have the same name, got {} and {}",
+                            "all overloads must have the same name, got '{}' and '{}'",
                             first_fn_name, func.sig.ident,
                         ),
                     )
@@ -134,7 +134,7 @@ fn check_overload_receiver_kind(
                         func.sig.ident.span(),
                         format!(
                             "all overloads must have the same receiver kind \
-                            (&self, &mut self, self, or no receiver), got {}: {:?} and {}: {:?}",
+                            (&self, &mut self, self, or no receiver), got '{}: {:?}' and '{}: {:?}'",
                             functions[0].sig.ident, first_receiver, func.sig.ident, next_receiver,
                         ),
                     )
@@ -171,7 +171,7 @@ fn check_overload_unsafety(
                         func.sig.ident.span(),
                         format!(
                             "all overloads must have the same safety (all `unsafe fn`, or all `fn`), \
-                            got a mixed safety for {}: {:?} and {}: {:?}",
+                            got a mixed safety for '{}: {:?}' and '{}: {:?}'",
                             functions[0].sig.ident, first_unsafety, func.sig.ident, func.sig.unsafety,
                         ),
                     )
@@ -218,7 +218,7 @@ impl Parse for OverloadInput {
                     return Err(syn::Error::new(
                         item_impl.self_ty.span(),
                         format!(
-                            "overload! impl block must use a plain type name, got {:?}",
+                            "overload! impl block must use a plain type name, got '{:?}'",
                             self_ty.into_token_stream().to_string(),
                         ),
                     ));
@@ -240,7 +240,7 @@ impl Parse for OverloadInput {
                     _ => Err(syn::Error::new(
                         item.span(),
                         format!(
-                            "overload! impl block may only contain fn items, got: {:?}",
+                            "overload! impl block may only contain fn items, got: '{}'",
                             item.into_token_stream().to_string(),
                         ),
                     )),
@@ -257,7 +257,7 @@ impl Parse for OverloadInput {
                         return Err(syn::Error::new(
                             non_fn_item.span(),
                             format!(
-                                "overload! impl block may only contain fn items, got: {:?}",
+                                "overload! impl block may only contain fn items, got: '{}'",
                                 non_fn_item.into_token_stream().to_string(),
                             ),
                         ));
