@@ -222,8 +222,8 @@ impl Parse for OverloadInput {
                     return Err(syn::Error::new(
                         item_impl.self_ty.span(),
                         format!(
-                            "overload! impl block must use a plain type name, got '{:?}'",
-                            self_ty.into_token_stream().to_string(),
+                            "overload! impl block must use a plain type name, got '{}'",
+                            self_ty.into_token_stream(),
                         ),
                     ));
                 }
