@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got at: &mut self and at: &self
-  --> cpp-overload-test/examples/stdcpp-array.rs:107:12
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL |         fn at(&self, _pos: usize) -> &T {
    |            ^^
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-array.rs:102:42
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL |         fn at(&mut self, _pos: usize) -> &mut T {
    |                                          ^ this lifetime must come from the implemented type
@@ -16,7 +16,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-array.rs:107:38
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL |         fn at(&self, _pos: usize) -> &T {
    |                                      ^ this lifetime must come from the implemented type
@@ -27,13 +27,13 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0107]: missing generics for struct `StdArrayN`
-  --> cpp-overload-test/examples/stdcpp-array.rs:66:26
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL |     impl<const N: usize> StdArrayN<N> {
    |                          ^^^^^^^^^ expected 1 generic argument
    |
 note: struct defined here, with 1 generic parameter: `N`
-  --> cpp-overload-test/examples/stdcpp-array.rs:40:8
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL | struct StdArrayN<const N: usize>([T; N]);
    |        ^^^^^^^^^ --------------
@@ -47,7 +47,7 @@ LL ~ }<const N: usize>
    |
 
 error[E0119]: conflicting implementations of trait `AtArgs<StdArray3>` for type `(usize,)`
-  --> cpp-overload-test/examples/stdcpp-array.rs:85:1
+  --> cpp-overload-test/examples/stdcpp-array.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdArray3 {

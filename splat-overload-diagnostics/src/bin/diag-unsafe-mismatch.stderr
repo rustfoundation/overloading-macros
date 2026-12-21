@@ -1,17 +1,17 @@
 error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for read: Some(Unsafe) and read: None
-  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:11:8
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |     fn read(ref_: &i32) -> i32 { *ref_ }
    |        ^^^^
 
 error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for get: Some(Unsafe) and get: None
-  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:18:12
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |         fn get(&self, ref_: &i32) -> i32 { *ref_ }
    |            ^^^
 
 error[E0133]: call to unsafe function `read` is unsafe and requires unsafe block
-  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:33:5
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |     read(ref_);
    |     ^^^^^^^^^^ call to unsafe function
@@ -19,7 +19,7 @@ LL |     read(ref_);
    = note: consult the function's documentation for information on how to avoid undefined behavior
 
 error[E0133]: call to unsafe function `Reader::get` is unsafe and requires unsafe block
-  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:41:5
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |     Reader.get(ref_);
    |     ^^^^^^^^^^^^^^^^ call to unsafe function

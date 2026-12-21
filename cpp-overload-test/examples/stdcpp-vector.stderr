@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got front: &self and front: &mut self
-  --> cpp-overload-test/examples/stdcpp-vector.rs:82:12
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL |         fn front(&mut self) -> Option<&mut std::ffi::c_int> {
    |            ^^^^^
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-vector.rs:78:35
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL |         fn front(&self) -> Option<&std::ffi::c_int> {
    |                                   ^ this lifetime must come from the implemented type
@@ -16,7 +16,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-vector.rs:82:39
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL |         fn front(&mut self) -> Option<&mut std::ffi::c_int> {
    |                                       ^ this lifetime must come from the implemented type
@@ -27,7 +27,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0119]: conflicting implementations of trait `NewArgs<StdVectorT>` for type `(usize,)`
-  --> cpp-overload-test/examples/stdcpp-vector.rs:53:1
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdVectorT {
@@ -43,7 +43,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `NewArgs<StdVectorT>` for type `(usize, usize)`
-  --> cpp-overload-test/examples/stdcpp-vector.rs:53:1
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdVectorT {
@@ -59,7 +59,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `FrontArgs<StdVectorFront>` for type `()`
-  --> cpp-overload-test/examples/stdcpp-vector.rs:76:1
+  --> cpp-overload-test/examples/stdcpp-vector.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdVectorFront {

@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got find: &self and find: &mut self
-  --> cpp-overload-test/examples/stdcpp-multimap.rs:49:12
+  --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
 LL |         fn find(&mut self, _key: K) -> Option<&mut (K, V)> {
    |            ^^^^
 
 error[E0428]: the name `FindArgs` is defined multiple times
-  --> cpp-overload-test/examples/stdcpp-multimap.rs:90:1
+  --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
 LL | overload! {
    | --------- previous definition of the trait `FindArgs` here
@@ -17,7 +17,7 @@ LL | overload! {
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-multimap.rs:44:43
+  --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
 LL |         fn find(&self, _key: K) -> Option<&(K, V)> {
    |                                           ^ this lifetime must come from the implemented type
@@ -28,7 +28,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-multimap.rs:49:47
+  --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
 LL |         fn find(&mut self, _key: K) -> Option<&mut (K, V)> {
    |                                               ^ this lifetime must come from the implemented type

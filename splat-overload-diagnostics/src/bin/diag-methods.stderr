@@ -1,5 +1,5 @@
 error[E0277]: missing overload for arguments `()`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:20:9
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL |     foo.method();
    |         ^^^^^^ the argument types `()` do not match any overload
@@ -8,7 +8,7 @@ LL |     foo.method();
    = note: check for missing or extra arguments, and check argument types
    = note: consider adding a new overload in the overload! { ... } block
 help: the following other types implement trait `MethodArgs<R>`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Foo {
@@ -23,7 +23,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: missing overload for arguments `(&str,)`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:21:16
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL |     foo.method("wrong type");
    |         ------ ^^^^^^^^^^^^ the argument types `(&str,)` do not match any overload
@@ -34,7 +34,7 @@ LL |     foo.method("wrong type");
    = note: check for missing or extra arguments, and check argument types
    = note: consider adding a new overload in the overload! { ... } block
 help: the following other types implement trait `MethodArgs<R>`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Foo {
@@ -47,7 +47,7 @@ LL | | }
    | |_`(f64,)`
    |   `(i32,)`
 note: required by a bound in `Foo::method`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Foo {
@@ -59,7 +59,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: missing overload for arguments `(_, _)`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:23:16
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL |     foo.method(1_i32, 2);
    |         ------ ^^^^^ the argument types `(_, _)` do not match any overload
@@ -70,7 +70,7 @@ LL |     foo.method(1_i32, 2);
    = note: check for missing or extra arguments, and check argument types
    = note: consider adding a new overload in the overload! { ... } block
 help: the following other types implement trait `MethodArgs<R>`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Foo {
@@ -83,7 +83,7 @@ LL | | }
    | |_`(f64,)`
    |   `(i32,)`
 note: required by a bound in `Foo::method`
-  --> splat-overload-diagnostics/src/bin/diag-methods.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-methods.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Foo {
