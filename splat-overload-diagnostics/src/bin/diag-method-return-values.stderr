@@ -1,5 +1,5 @@
 error[E0277]: missing overload for arguments `()`
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:20:10
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL |     calc.compute();
    |          ^^^^^^^ the argument types `()` do not match any overload
@@ -8,7 +8,7 @@ LL |     calc.compute();
    = note: check for missing or extra arguments, and check argument types
    = note: consider adding a new overload in the overload! { ... } block
 help: the following other types implement trait `ComputeArgs<R>`
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Calculator {
@@ -23,7 +23,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:21:18
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL |     calc.compute("wrong type");
    |          ------- ^^^^^^^^^^^^ expected `i32`, found `&str`
@@ -31,14 +31,14 @@ LL |     calc.compute("wrong type");
    |          arguments to this method are incorrect
    |
 help: the return type of this call is `&'static str` due to the type of the argument passed
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:21:5
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL |     calc.compute("wrong type");
    |     ^^^^^^^^^^^^^------------^
    |                  |
    |                  this argument influences the return type of `compute`
 note: method defined here
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:12:12
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Calculator {
@@ -50,7 +50,7 @@ LL | | }
    | |_-
 
 error[E0277]: missing overload for arguments `(_, _, _)`
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:23:18
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL |     calc.compute(1_i32, 2_i32, 3);
    |          ------- ^^^^^ the argument types `(_, _, _)` do not match any overload
@@ -61,7 +61,7 @@ LL |     calc.compute(1_i32, 2_i32, 3);
    = note: check for missing or extra arguments, and check argument types
    = note: consider adding a new overload in the overload! { ... } block
 help: the following other types implement trait `ComputeArgs<R>`
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Calculator {
@@ -74,7 +74,7 @@ LL | | }
    | |_`(i32, i32)`
    |   `(i32,)`
 note: required by a bound in `Calculator::compute`
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:10:1
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl Calculator {
@@ -86,7 +86,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
-  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:25:18
+  --> splat-overload-diagnostics/src/bin/diag-method-return-values.rs:LL:CC
    |
 LL |     let a: f64 = calc.compute(1_i32);
    |            ---   ^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`

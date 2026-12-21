@@ -1,11 +1,11 @@
 error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got back: &self and back: &mut self
-  --> cpp-overload-test/examples/stdcpp-list.rs:51:12
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL |         fn back(&mut self) -> Option<&mut T> {
    |            ^^^^
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-list.rs:46:34
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL |         fn back(&self) -> Option<&T> {
    |                                  ^ this lifetime must come from the implemented type
@@ -16,7 +16,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error: missing lifetime in associated type
-  --> cpp-overload-test/examples/stdcpp-list.rs:51:38
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL |         fn back(&mut self) -> Option<&mut T> {
    |                                      ^ this lifetime must come from the implemented type
@@ -27,7 +27,7 @@ LL | }
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
 
 error[E0119]: conflicting implementations of trait `BackArgs<StdListX>` for type `()`
-  --> cpp-overload-test/examples/stdcpp-list.rs:31:1
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdListX {
@@ -43,7 +43,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `InsertArgs<StdListY>` for type `(&StdListIterY, i32)`
-  --> cpp-overload-test/examples/stdcpp-list.rs:66:1
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdListY {
@@ -59,7 +59,7 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `SpliceArgs<StdListZ>` for type `(&StdListIterZ, &mut StdListZ)`
-  --> cpp-overload-test/examples/stdcpp-list.rs:102:1
+  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdListZ {

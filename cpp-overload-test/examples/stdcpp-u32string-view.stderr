@@ -1,23 +1,23 @@
 error[E0425]: cannot find type `It` in this scope
-  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:93:38
+  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:LL:CC
    |
 LL |         fn new<It, Sentinel>(_first: It, _last: Sentinel) -> StdU32StringView {
    |                                      ^^ not found in this scope
 
 error[E0425]: cannot find type `Sentinel` in this scope
-  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:93:49
+  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:LL:CC
    |
 LL |         fn new<It, Sentinel>(_first: It, _last: Sentinel) -> StdU32StringView {
    |                                                 ^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `R` in this scope
-  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:114:23
+  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:LL:CC
    |
 LL |         fn new<R>(_r: R) -> StdU32StringView {
    |                       ^ not found in this scope
 
 error[E0119]: conflicting implementations of trait `NewerArgs<StdU32StringViewPair>` for type `(*const u32, usize)`
-  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:139:1
+  --> cpp-overload-test/examples/stdcpp-u32string-view.rs:LL:CC
    |
 LL | / overload! {
 LL | |     impl StdU32StringViewPair {

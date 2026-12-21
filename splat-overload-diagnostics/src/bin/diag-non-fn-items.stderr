@@ -1,11 +1,11 @@
 error: overload! impl block may only contain fn items, got: "const REQUIRED_FREE : bool = true;"
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:12:5
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL |     const REQUIRED_FREE: bool = true;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error: overload! impl block may only contain fn items, got: "trait Trait\n{\n    fn method(& self, _x : i32); fn method(& self, _x : f64); const REQUIRED :\n    bool; type Assoc; fn not_overloaded_method(_y : & Assoc);\n}"
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:19:5
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | /     trait Trait {
 LL | |         fn method(&self, _x: i32);
@@ -17,13 +17,13 @@ LL | |     }
    | |_____^
 
 error: overload! impl block may only contain fn items, got: "const REQUIRED : bool = true;"
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:34:9
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL |         const REQUIRED: bool = true;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0599]: no method named `method` found for struct `Struct` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:48:7
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | struct Struct;
    | ------------- method `method` not found for this struct
@@ -32,7 +32,7 @@ LL |     s.method(1_i32);
    |       ^^^^^^ method not found in `Struct`
 
 error[E0599]: no method named `method` found for struct `Struct` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:49:7
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | struct Struct;
    | ------------- method `method` not found for this struct
@@ -41,7 +41,7 @@ LL |     s.method(1.0_f64);
    |       ^^^^^^ method not found in `Struct`
 
 error[E0599]: no method named `not_overloaded_method` found for struct `Struct` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:50:7
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | struct Struct;
    | ------------- method `not_overloaded_method` not found for this struct
@@ -50,7 +50,7 @@ LL |     s.not_overloaded_method(&1_i32);
    |       ^^^^^^^^^^^^^^^^^^^^^ method not found in `Struct`
 
 error[E0599]: no associated function or constant named `REQUIRED` found for struct `Struct` in the current scope
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:51:28
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | struct Struct;
    | ------------- associated function or constant `REQUIRED` not found for this struct
@@ -59,7 +59,7 @@ LL |     let _a: bool = Struct::REQUIRED;
    |                            ^^^^^^^^ associated function or constant not found in `Struct`
 
 error[E0223]: ambiguous associated type
-  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:52:13
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL |     let _b: Struct::Assoc = 1_i32;
    |             ^^^^^^^^^^^^^
