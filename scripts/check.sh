@@ -24,14 +24,18 @@ ALL_CHECKS="$BLESSABLE_CHECKS build-rust test-rust run-rust doc-rust publish-dry
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Remove the cargo status lines from the output of a cargo command.
-grep_cargo_statuses () {
+# Removes the cargo status lines from the output of a cargo command, and redacts unnecessary info
+# from the output.
+ignore_unstable_output_and_redact_info () {
+  # Variable cargo status line patterns to remove.
+  # Redact line and column numbers in errors to LL:CC (rustc's UI test mode still includes some).
   grep --invert-match -e 'Updating .* index' \
                       -e 'Downloading .*' \
                       -e 'Downloaded .*' \
                       -e 'Checking .*' \
                       -e 'Compiling [^ ]* .*' \
-                      -e 'Finished .*'
+                      -e 'Finished .*' | \
+  sed -E 's|.rs:[0-9]+:[0-9]+|.rs:LL:CC|g'
 }
 
 # Remove `--bless` and `--fast` from the command-line arguments, setting the CHECK_BLESS/FAST flags
@@ -145,7 +149,7 @@ for cmd in "$@"; do
           CARGO_TERM_COLOR=never \
           RUSTFLAGS="-Z ui-testing -Z threads=1" \
           cargo expand --all-features --package "$PACKAGE_NAME" $EXPAND_ARGS | \
-            grep_cargo_statuses \
+            ignore_unstable_output_and_redact_info \
             > "$TMP_FILE_NAME"
           CARGO_EXIT_CODE=$?
           set -e
@@ -189,7 +193,7 @@ for cmd in "$@"; do
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package splat-overload-diagnostics --bin "$test_name" 2>&1 | \
-          grep_cargo_statuses \
+          ignore_unstable_output_and_redact_info \
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
@@ -245,7 +249,7 @@ for cmd in "$@"; do
         CARGO_TERM_COLOR=never \
         RUSTFLAGS="-Z ui-testing -Z threads=1" \
         cargo build --all-features --package cpp-overload-test --example "$test_name" 2>&1 | \
-          grep_cargo_statuses \
+          ignore_unstable_output_and_redact_info \
           > "$TMP_FILE_NAME"
         CARGO_EXIT_CODE=$?
         set -e
