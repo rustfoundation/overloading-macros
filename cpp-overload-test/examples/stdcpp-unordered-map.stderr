@@ -1,4 +1,4 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got max_load_factor: &self and max_load_factor: &mut self
+error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'max_load_factor: &self' and 'max_load_factor: &mut self'
   --> cpp-overload-test/examples/stdcpp-unordered-map.rs:LL:CC
    |
 LL |         fn max_load_factor(&mut self, _ml: f32) {

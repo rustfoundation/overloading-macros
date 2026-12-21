@@ -1,10 +1,10 @@
-error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for read: Some(Unsafe) and read: None
+error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for 'read: Some(Unsafe)' and 'read: None'
   --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |     fn read(ref_: &i32) -> i32 { *ref_ }
    |        ^^^^
 
-error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for get: Some(Unsafe) and get: None
+error: all overloads must have the same safety (all `unsafe fn`, or all `fn`), got a mixed safety for 'get: Some(Unsafe)' and 'get: None'
   --> splat-overload-diagnostics/src/bin/diag-unsafe-mismatch.rs:LL:CC
    |
 LL |         fn get(&self, ref_: &i32) -> i32 { *ref_ }

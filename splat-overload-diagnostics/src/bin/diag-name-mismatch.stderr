@@ -1,16 +1,16 @@
-error: all overloads must have the same name, got method and method_different_name
+error: all overloads must have the same name, got 'method' and 'method_different_name'
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
 LL |         fn method_different_name(&self, _x: f64) {}
    |            ^^^^^^^^^^^^^^^^^^^^^
 
-error: all overloads must have the same name, got assoc and assoc_different_name
+error: all overloads must have the same name, got 'assoc' and 'assoc_different_name'
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
 LL |         fn assoc_different_name(_x: f64) {}
    |            ^^^^^^^^^^^^^^^^^^^^
 
-error: all overloads must have the same name, got free_fn and free_fn_different_name
+error: all overloads must have the same name, got 'free_fn' and 'free_fn_different_name'
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
 LL |     fn free_fn_different_name(_x: f64) {}
