@@ -241,7 +241,7 @@ impl Parse for OverloadInput {
                         item.span(),
                         format!(
                             "overload! impl block may only contain fn items, got: '{}'",
-                            item.into_token_stream().to_string(),
+                            item.into_token_stream(),
                         ),
                     )),
                 })
@@ -258,7 +258,7 @@ impl Parse for OverloadInput {
                             non_fn_item.span(),
                             format!(
                                 "overload! impl block may only contain fn items, got: '{}'",
-                                non_fn_item.into_token_stream().to_string(),
+                                non_fn_item.into_token_stream(),
                             ),
                         ));
                     }
