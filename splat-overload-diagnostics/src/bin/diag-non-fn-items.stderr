@@ -1,10 +1,14 @@
-error: overload! impl block may only contain fn items, got: "const REQUIRED_FREE : bool = true;"
+error: overload! impl block may only contain fn items, got: 'const REQUIRED_FREE : bool = true;'
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL |     const REQUIRED_FREE: bool = true;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error: overload! impl block may only contain fn items, got: "trait Trait\n{\n    fn method(& self, _x : i32); fn method(& self, _x : f64); const REQUIRED :\n    bool; type Assoc; fn not_overloaded_method(_y : & Assoc);\n}"
+error: overload! impl block may only contain fn items, got: 'trait Trait
+       {
+           fn method(& self, _x : i32); fn method(& self, _x : f64); const REQUIRED :
+           bool; type Assoc; fn not_overloaded_method(_y : & Assoc);
+       }'
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL | /     trait Trait {
@@ -16,7 +20,7 @@ LL | |         fn not_overloaded_method(_y: &Assoc);
 LL | |     }
    | |_____^
 
-error: overload! impl block may only contain fn items, got: "const REQUIRED : bool = true;"
+error: overload! impl block may only contain fn items, got: 'const REQUIRED : bool = true;'
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
 LL |         const REQUIRED: bool = true;

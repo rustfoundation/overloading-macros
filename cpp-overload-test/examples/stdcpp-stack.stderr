@@ -1,4 +1,4 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got top: &self and top: &mut self
+error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'top: &self' and 'top: &mut self'
   --> cpp-overload-test/examples/stdcpp-stack.rs:LL:CC
    |
 LL |         fn top(&mut self) where T: Sized {
