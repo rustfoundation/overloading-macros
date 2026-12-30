@@ -18,6 +18,15 @@ overload! {
     }
 }
 
+overload! {
+    impl Reader {
+        unsafe fn peek(&self, ptr: *const i32) -> i32 { unsafe { *ptr } }
+        unsafe fn peek(&mut self, ptr: *const i32, offset: usize) -> i32 {
+            unsafe { *ptr.add(offset) }
+        }
+    }
+}
+
 fn main() {
     let x = 42;
     let ptr = &raw const x;
@@ -27,5 +36,7 @@ fn main() {
         assert_eq!(read(ptr, 0), 42);
         assert_eq!(Reader.get(ptr), 42);
         assert_eq!(Reader.get(ptr, 0), 42);
+        assert_eq!(Reader.peek(ptr), 42);
+        assert_eq!((&mut Reader).peek(ptr, 0), 42);
     }
 }
