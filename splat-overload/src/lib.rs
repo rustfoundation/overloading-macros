@@ -118,23 +118,31 @@ fn check_overload_names(
     (first_fn_name, Vec::new())
 }
 
-/// Checks that all the overloaded functions have the same receiver kind.
+/// Checks that all the overloaded functions have the same receiver kind, or a mix of `&self` and
+/// `&mut self`.
 /// Returns `TokenStream` error(s) with the span(s) of the mismatching receiver kinds.
 fn check_overload_receiver_kind(
     functions: &[ItemFn],
 ) -> (ReceiverKind, Vec<proc_macro2::TokenStream>) {
     let first_receiver = ReceiverKind::from_args(&functions[0].sig.inputs.first());
+    let mut receiver_kind = first_receiver;
     for func in functions {
         let next_receiver = ReceiverKind::from_args(&func.sig.inputs.first());
-        if next_receiver != first_receiver {
+        if matches!(
+            (first_receiver, next_receiver),
+            (ReceiverKind::Ref, ReceiverKind::RefMut) | (ReceiverKind::RefMut, ReceiverKind::Ref)
+        ) {
+            receiver_kind = ReceiverKind::MixedRefs;
+        } else if next_receiver != first_receiver {
             return (
-                first_receiver,
+                receiver_kind,
                 vec![
                     syn::Error::new(
                         func.sig.ident.span(),
                         format!(
                             "all overloads must have the same receiver kind \
-                            (&self, &mut self, self, or no receiver), got '{}: {:?}' and '{}: {:?}'",
+                            (self, no receiver, or any mix of &self and &mut self), \
+                            got '{}: {:?}' and '{}: {:?}'",
                             functions[0].sig.ident, first_receiver, func.sig.ident, next_receiver,
                         ),
                     )
@@ -144,7 +152,7 @@ fn check_overload_receiver_kind(
         }
     }
 
-    (first_receiver, Vec::new())
+    (receiver_kind, Vec::new())
 }
 
 /// Checks that all the overloaded functions are either `unsafe` or safe, and returns the `unsafe`
@@ -279,6 +287,16 @@ fn trait_name_for(fn_name: &Ident) -> Ident {
     quote::format_ident!("{}Args", &fn_name.to_string().word_to_titlecase())
 }
 
+/// Returns a unique dispatch trait name for the supplied type and function name.
+fn dispatch_trait_name_for(self_ty: &Ident, fn_name: &Ident) -> Ident {
+    quote::format_ident!(
+        "{}{}Receiver",
+        // Use strings here, because `format_ident!` copies the span of an `Ident`.
+        self_ty.to_string(),
+        fn_name.to_string().word_to_titlecase(),
+    )
+}
+
 /// Collects the argument types, names, and indices from a function signature.
 fn collect_args(
     func: &ItemFn,
@@ -396,6 +414,8 @@ enum ReceiverKind {
     RefMut,
     /// An associated function with no receiver.
     NoReceiver,
+    /// A set of overloads with both &self and &mut self.
+    MixedRefs,
 }
 
 impl ReceiverKind {
@@ -428,6 +448,7 @@ impl fmt::Debug for ReceiverKind {
             ReceiverKind::Ref => write!(f, "&self"),
             ReceiverKind::RefMut => write!(f, "&mut self"),
             ReceiverKind::NoReceiver => write!(f, "(no self argument)"),
+            ReceiverKind::MixedRefs => write!(f, "&self and &mut self"),
         }
     }
 }
@@ -437,7 +458,8 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
     let (fn_name, fn_name_error) = check_overload_names(&functions);
     let trait_name = trait_name_for(fn_name);
 
-    // Check all the receiver kinds match, if not, add an error to the (incorrect) generated code.
+    // Check all the receiver kinds are compatible, if not, add an error to the (incorrect)
+    // generated code.
     let (receiver_kind, receiver_kind_error) = check_overload_receiver_kind(&functions);
 
     // Check all the overloads have the same safety, if not, add an error to the (incorrect)
@@ -451,14 +473,8 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
         ReceiverKind::Ref => quote! { , this: &R },
         ReceiverKind::Owned => quote! { , this: R },
         ReceiverKind::NoReceiver => quote! {},
-    };
-
-    // The concrete type used for the `this` argument pseudo-receiver.
-    let this_concrete_ty = match receiver_kind {
-        ReceiverKind::RefMut => quote! { , this: &mut #self_ty },
-        ReceiverKind::Ref => quote! { , this: &#self_ty },
-        ReceiverKind::Owned => quote! { , this: #self_ty },
-        ReceiverKind::NoReceiver => quote! {},
+        // `R` is already a reference.
+        ReceiverKind::MixedRefs => quote! { , this: R },
     };
 
     let mut impls = Vec::new();
@@ -470,6 +486,28 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
         let tuple_ty = tuple_ty_for(&arg_types);
         let block = &func.block;
 
+        // The concrete type used for `R`. Mixed overloads can have the same argument types, so `R`
+        // includes the reference, otherwise their impls would conflict.
+        //
+        // FIXME: calling a `&self` overload on a `&mut` reference needs explicit `&*reference`,
+        // because method lookup picks the `&mut` dispatch method instead (#96).
+        let receiver_ty = match func.sig.inputs.first() {
+            Some(FnArg::Receiver(recv)) if receiver_kind == ReceiverKind::MixedRefs => {
+                let mutability = recv.mutability;
+                quote! { &#mutability #self_ty }
+            }
+            _ => quote! { #self_ty },
+        };
+
+        // The concrete type used for the `this` argument pseudo-receiver.
+        let this_concrete_ty = match receiver_kind {
+            ReceiverKind::RefMut => quote! { , this: &mut #self_ty },
+            ReceiverKind::Ref => quote! { , this: &#self_ty },
+            ReceiverKind::Owned => quote! { , this: #self_ty },
+            ReceiverKind::NoReceiver => quote! {},
+            ReceiverKind::MixedRefs => quote! { , this: #receiver_ty },
+        };
+
         // The declaration receiver for the current function, already comes with &/&mut.
         let func_receiver = match func.sig.inputs.first() {
             Some(FnArg::Receiver(r)) => quote! { #r, },
@@ -478,7 +516,10 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
         // The receiver variable/type in the caller, either `this.` or the `Self::` type for
         // no receiver.
         let caller_receiver = match receiver_kind {
-            ReceiverKind::RefMut | ReceiverKind::Ref | ReceiverKind::Owned => quote! { this. },
+            ReceiverKind::RefMut
+            | ReceiverKind::Ref
+            | ReceiverKind::Owned
+            | ReceiverKind::MixedRefs => quote! { this. },
             ReceiverKind::NoReceiver => quote! { #self_ty:: },
         };
 
@@ -498,7 +539,7 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
 
         // The full trait impl for this specific function overload.
         impls.push(quote! {
-            impl #trait_name<#self_ty> for #tuple_ty {
+            impl #trait_name<#receiver_ty> for #tuple_ty {
                 type Output = #output_ty;
                 #unsafety fn call(self #this_concrete_ty) -> Self::Output {
                     #(let #arg_names = #arg_indices;)*
@@ -511,10 +552,40 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
     // The receiver for the overload dispatch function, its comma, and the receiver variable passed
     // to it in the caller (either `self` or no argument for associated functions).
     let (receiver, receiver_comma, self_arg) = match functions[0].sig.inputs.first() {
+        Some(FnArg::Receiver(_)) if receiver_kind == ReceiverKind::MixedRefs => {
+            (quote! { self }, quote! { , }, quote! { self })
+        }
         Some(FnArg::Receiver(r)) => (quote! { #r }, quote! { , }, quote! { self }),
         _ => (quote! {}, quote! {}, quote! {}),
     };
     let dispatch_call = wrap_unsafe_call(unsafety, quote! { args.call(#self_arg) });
+    let dispatch_fn = quote! {
+        #unsafety fn #fn_name<T: #trait_name<Self>>(#receiver #receiver_comma #[rustc_splat] args: T) -> T::Output {
+            #dispatch_call
+        }
+    };
+
+    let (inherent_dispatch_fn, dispatch_trait, receiver_note) =
+        if receiver_kind == ReceiverKind::MixedRefs {
+            let dispatch_trait_name = dispatch_trait_name_for(&self_ty, fn_name);
+            let dispatch_trait = quote! {
+                trait #dispatch_trait_name: Sized {
+                    #dispatch_fn
+                }
+
+                impl #dispatch_trait_name for &#self_ty {}
+                impl #dispatch_trait_name for &mut #self_ty {}
+            };
+
+            // The argument can be correct for an overload with the other receiver.
+            let note = format!(
+                "this call only checks `{{R}}` overloads, choose a different receiver with \
+                `(&mut value).{fn_name}(...)` or `(&*reference).{fn_name}(...)`",
+            );
+            (quote! {}, dispatch_trait, quote! { note = #note, })
+        } else {
+            (dispatch_fn, quote! {}, quote! {})
+        };
 
     let generated = quote! {
         #[diagnostic::on_unimplemented(
@@ -522,6 +593,7 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
             label = "the argument types `{Self}` do not match any overload",
             note = "check for missing or extra arguments, and check argument types",
             note = "consider adding a new overload in the overload! {{ ... }} block",
+            #receiver_note
         )]
         trait #trait_name<R>: std::marker::Tuple {
             type Output;
@@ -537,10 +609,10 @@ fn generate_methods(self_ty: Ident, functions: Vec<ItemFn>) -> TokenStream {
         impl #self_ty {
             #(#hidden_methods)*
 
-            #unsafety fn #fn_name<T: #trait_name<Self>>(#receiver #receiver_comma #[rustc_splat] args: T) -> T::Output {
-                #dispatch_call
-            }
+            #inherent_dispatch_fn
         }
+
+        #dispatch_trait
     };
 
     generated.into()
