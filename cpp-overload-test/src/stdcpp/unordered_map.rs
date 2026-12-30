@@ -536,17 +536,17 @@ overload! {
     impl StdUnorderedMap {
         /// Find `key` and return a constant iterator. If it is not found, return an `end` iterator.
         ///
-        /// ### Limitations:
-        /// `overload!` can't tell `&self` from `&mut self`, so these are associated functions,
-        /// like `StdForwardList::front`.
-
-        pub fn find(this: &StdUnorderedMap, key: K) -> StdUnorderedMapIter<*const V> {
-            StdUnorderedMap::find_const(this, key)
+        /// ### Ergonomics
+        ///
+        /// C++ only calls this overload on `const` maps. Rust also calls it on `mut` maps, unless
+        /// the receiver is a `&mut` reference, like `(&mut map).find(key)`.
+        pub fn find(&self, key: K) -> StdUnorderedMapIter<*const V> {
+            self.find_const(key)
         }
 
         /// Find `key` and return a mutable iterator. If it is not found, return an `end` iterator.
-        pub fn find(this: &mut StdUnorderedMap, key: K) -> StdUnorderedMapIter<*mut V> {
-            StdUnorderedMap::find_mut(this, key)
+        pub fn find(&mut self, key: K) -> StdUnorderedMapIter<*mut V> {
+            self.find_mut(key)
         }
     }
 }
@@ -555,17 +555,13 @@ overload! {
 overload! {
     impl StdUnorderedMap {
         /// Get the maximum average number of elements in each bucket.
-        ///
-        /// ### Limitations
-        ///
-        /// In C++ the getter is `const` and the setter isn't. `overload!` can't overload on
-        /// different receivers, so `&` and `&mut` are passed explicitly.
-        pub fn max_load_factor(this: &StdUnorderedMap) -> c_float {
-            StdUnorderedMap::max_load_factor_get(this)
+        pub fn max_load_factor(&self) -> c_float {
+            self.max_load_factor_get()
         }
 
-        pub fn max_load_factor(this: &mut StdUnorderedMap, ml: c_float) {
-            StdUnorderedMap::max_load_factor_set(this, ml)
+        /// Set the maximum average number of elements in each bucket.
+        pub fn max_load_factor(&mut self, ml: c_float) {
+            self.max_load_factor_set(ml)
         }
     }
 }
@@ -703,25 +699,25 @@ pub fn test_unordered_map_new() {
 pub fn test_unordered_map_accessors() {
     let mut map = StdUnorderedMap::new([kv(1, 10), kv(2, 20)].as_slice());
 
-    let found = StdUnorderedMap::find(&map, 1);
+    let found = map.find(1);
     assert!(!map.is_end_const(&found));
     assert_eq!(unsafe { found.entry() }, kv(1, 10));
-    let missing = StdUnorderedMap::find(&map, 99);
+    let missing = map.find(99);
     assert!(map.is_end_const(&missing));
 
-    let found_mut = StdUnorderedMap::find(&mut map, 2);
+    let found_mut = (&mut map).find(2);
     assert!(!map.is_end_mut(&found_mut));
     assert_eq!(unsafe { found_mut.entry() }, kv(2, 20));
     let found_const = found_mut.downgrade();
     assert_eq!(unsafe { found_const.entry() }, kv(2, 20));
-    let missing_mut = StdUnorderedMap::find(&mut map, 99);
+    let missing_mut = (&mut map).find(99);
     assert!(map.is_end_mut(&missing_mut));
 
-    assert_eq!(StdUnorderedMap::max_load_factor(&map), 1.0);
+    assert_eq!(map.max_load_factor(), 1.0);
     // LLVM's C++ standard library refuses to reduce the current load factor:
     // <https://github.com/llvm/llvm-project/blob/73108ca723b15bcc500df467e374eda0747fbbf8/libcxx/include/__hash_table#L996>
-    StdUnorderedMap::max_load_factor(&mut map, 1.1);
-    assert_eq!(StdUnorderedMap::max_load_factor(&map), 1.1);
+    (&mut map).max_load_factor(1.1);
+    assert_eq!(map.max_load_factor(), 1.1);
 }
 
 /// Check that the expected Rust and C++ `insert(...)` overloads are called.
@@ -770,17 +766,17 @@ pub fn test_unordered_map_erase() {
     assert_eq!(map.erase(1), 0);
     assert_eq!(map.len(), 3);
 
-    let pos = StdUnorderedMap::find(&mut map, 2);
+    let pos = (&mut map).find(2);
     let _next = map.erase(pos);
     assert_eq!(map.get(2), None);
 
-    let pos = StdUnorderedMap::find(&map, 3);
+    let pos = map.find(3);
     let _next = map.erase(pos);
     assert_eq!(map.get(3), None);
     assert_eq!(map.len(), 1);
 
     // Removing the last element returns an `end` iterator.
-    let pos = StdUnorderedMap::find(&mut map, 4);
+    let pos = (&mut map).find(4);
     let next = map.erase(pos);
     assert!(map.is_end_mut(&next));
     assert_eq!(map.len(), 0);
