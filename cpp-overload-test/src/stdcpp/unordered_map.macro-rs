@@ -3185,83 +3185,84 @@ pub mod unordered_map {
         label = "the argument types `{Self}` do not match any overload",
         note = "check for missing or extra arguments, and check argument types",
         note = "consider adding a new overload in the overload! {{ ... }} block",
+        note = "this call only checks `{R}` overloads, choose a different receiver with `(&mut value).find(...)` or `(&*reference).find(...)`",
     )]
     trait FindArgs<R>: std::marker::Tuple {
         type Output;
-        fn call(self) -> Self::Output;
+        fn call(self, this: R) -> Self::Output;
     }
-    impl FindArgs<StdUnorderedMap> for (&StdUnorderedMap, K) {
+    impl FindArgs<&StdUnorderedMap> for (K,) {
         type Output = StdUnorderedMapIter<*const V>;
-        fn call(self) -> Self::Output {
-            let this = self.0;
-            let key = self.1;
-            StdUnorderedMap::__find_impl_0(this, key)
+        fn call(self, this: &StdUnorderedMap) -> Self::Output {
+            let key = self.0;
+            this.__find_impl_0(key)
         }
     }
-    impl FindArgs<StdUnorderedMap> for (&mut StdUnorderedMap, K) {
+    impl FindArgs<&mut StdUnorderedMap> for (K,) {
         type Output = StdUnorderedMapIter<*mut V>;
-        fn call(self) -> Self::Output {
-            let this = self.0;
-            let key = self.1;
-            StdUnorderedMap::__find_impl_1(this, key)
+        fn call(self, this: &mut StdUnorderedMap) -> Self::Output {
+            let key = self.0;
+            this.__find_impl_1(key)
         }
     }
     impl StdUnorderedMap {
-        fn __find_impl_0(
-            this: &StdUnorderedMap,
-            key: K,
-        ) -> StdUnorderedMapIter<*const V> {
-            { StdUnorderedMap::find_const(this, key) }
+        fn __find_impl_0(&self, key: K) -> StdUnorderedMapIter<*const V> {
+            { self.find_const(key) }
         }
-        fn __find_impl_1(
-            this: &mut StdUnorderedMap,
-            key: K,
-        ) -> StdUnorderedMapIter<*mut V> {
-            { StdUnorderedMap::find_mut(this, key) }
-        }
-        fn find<T: FindArgs<Self>>(#[rustc_splat] args: T) -> T::Output {
-            args.call()
+        fn __find_impl_1(&mut self, key: K) -> StdUnorderedMapIter<*mut V> {
+            { self.find_mut(key) }
         }
     }
+    trait StdUnorderedMapFindReceiver: Sized {
+        fn find<T: FindArgs<Self>>(self, #[rustc_splat] args: T) -> T::Output {
+            args.call(self)
+        }
+    }
+    impl StdUnorderedMapFindReceiver for &StdUnorderedMap {}
+    impl StdUnorderedMapFindReceiver for &mut StdUnorderedMap {}
     #[diagnostic::on_unimplemented(
         message = "missing overload for arguments `{Self}`",
         label = "the argument types `{Self}` do not match any overload",
         note = "check for missing or extra arguments, and check argument types",
         note = "consider adding a new overload in the overload! {{ ... }} block",
+        note = "this call only checks `{R}` overloads, choose a different receiver with `(&mut value).max_load_factor(...)` or `(&*reference).max_load_factor(...)`",
     )]
     trait Max_load_factorArgs<R>: std::marker::Tuple {
         type Output;
-        fn call(self) -> Self::Output;
+        fn call(self, this: R) -> Self::Output;
     }
-    impl Max_load_factorArgs<StdUnorderedMap> for (&StdUnorderedMap,) {
+    impl Max_load_factorArgs<&StdUnorderedMap> for () {
         type Output = c_float;
-        fn call(self) -> Self::Output {
-            let this = self.0;
-            StdUnorderedMap::__max_load_factor_impl_0(this)
+        fn call(self, this: &StdUnorderedMap) -> Self::Output {
+            this.__max_load_factor_impl_0()
         }
     }
-    impl Max_load_factorArgs<StdUnorderedMap> for (&mut StdUnorderedMap, c_float) {
+    impl Max_load_factorArgs<&mut StdUnorderedMap> for (c_float,) {
         type Output = ();
-        fn call(self) -> Self::Output {
-            let this = self.0;
-            let ml = self.1;
-            StdUnorderedMap::__max_load_factor_impl_1(this, ml)
+        fn call(self, this: &mut StdUnorderedMap) -> Self::Output {
+            let ml = self.0;
+            this.__max_load_factor_impl_1(ml)
         }
     }
     impl StdUnorderedMap {
-        fn __max_load_factor_impl_0(this: &StdUnorderedMap) -> c_float {
-            { StdUnorderedMap::max_load_factor_get(this) }
+        fn __max_load_factor_impl_0(&self) -> c_float {
+            { self.max_load_factor_get() }
         }
-        fn __max_load_factor_impl_1(this: &mut StdUnorderedMap, ml: c_float) -> () {
-            { StdUnorderedMap::max_load_factor_set(this, ml) }
+        fn __max_load_factor_impl_1(&mut self, ml: c_float) -> () {
+            { self.max_load_factor_set(ml) }
         }
+    }
+    trait StdUnorderedMapMax_load_factorReceiver: Sized {
         fn max_load_factor<T: Max_load_factorArgs<Self>>(
+            self,
             #[rustc_splat]
             args: T,
         ) -> T::Output {
-            args.call()
+            args.call(self)
         }
     }
+    impl StdUnorderedMapMax_load_factorReceiver for &StdUnorderedMap {}
+    impl StdUnorderedMapMax_load_factorReceiver for &mut StdUnorderedMap {}
     #[diagnostic::on_unimplemented(
         message = "missing overload for arguments `{Self}`",
         label = "the argument types `{Self}` do not match any overload",

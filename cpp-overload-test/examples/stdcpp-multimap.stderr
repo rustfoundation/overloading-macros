@@ -1,9 +1,3 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'find: &self' and 'find: &mut self'
-  --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
-   |
-LL |         fn find(&mut self, _key: K) -> Option<&mut (K, V)> {
-   |            ^^^^
-
 error[E0428]: the name `FindArgs` is defined multiple times
   --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
@@ -21,22 +15,40 @@ error: missing lifetime in associated type
    |
 LL |         fn find(&self, _key: K) -> Option<&(K, V)> {
    |                                           ^ this lifetime must come from the implemented type
-...
-LL | }
-   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdMultimapA {
+LL |         /// Find an element with the key, from a shared reference.
+...
+LL |         /// map, such as `lower_bound`, `upper_bound`, `equal_range`, `begin` and `end`.
+LL ~         fn find(&self, _key: K) -> Option<&'a (K, V)> {
+LL |             todo!()
+...
+LL |     }
+LL ~ }<'a>
+   |
 
 error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-multimap.rs:LL:CC
    |
 LL |         fn find(&mut self, _key: K) -> Option<&mut (K, V)> {
    |                                               ^ this lifetime must come from the implemented type
-...
-LL | }
-   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdMultimapA {
+LL |         /// Find an element with the key, from a shared reference.
+...
+LL |         /// Find an element with the key, from a mutable reference.
+LL ~         fn find(&mut self, _key: K) -> Option<&'a mut (K, V)> {
+LL |             todo!()
+LL |         }
+LL |     }
+LL ~ }<'a>
+   |
 
 For more information about this error, try `rustc --explain E0428`.
-error: could not compile `cpp-overload-test` (example "stdcpp-multimap") due to 4 previous errors
+error: could not compile `cpp-overload-test` (example "stdcpp-multimap") due to 3 previous errors

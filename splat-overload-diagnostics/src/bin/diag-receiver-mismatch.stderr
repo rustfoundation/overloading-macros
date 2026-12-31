@@ -1,0 +1,69 @@
+error: all overloads must have the same receiver kind (self, no receiver, or any mix of &self and &mut self), got 'method: &self' and 'method: self'
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL |         fn method(self, _x: i32, _y: i32) {}
+   |            ^^^^^^
+
+error: all overloads must have the same receiver kind (self, no receiver, or any mix of &self and &mut self), got 'assoc: &self' and 'assoc: (no self argument)'
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL |         fn assoc(_x: i32) {}
+   |            ^^^^^
+
+error[E0599]: no method named `__assoc_impl_1` found for reference `&Test` in the current scope
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL | overload! {
+LL |     impl Test {
+LL |         fn assoc(&self) {}
+   |            ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in an impl for the type `Test`
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL | / overload! {
+LL | |     impl Test {
+LL | |         fn assoc(&self) {}
+LL | |         fn assoc(_x: i32) {}
+LL | |     }
+LL | | }
+   | |_^
+help: there is a method `__assoc_impl_0` with a similar name, but with different arguments
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL | overload! {
+LL |     impl Test {
+LL |         fn assoc(&self) {}
+   |            ^^^^^
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+LL - overload! {
+LL -     impl Test {
+LL -         fn assoc(&self) {}
+LL -         fn assoc(_x: i32) {}
+LL -     }
+LL - }
+LL + Test::__assoc_impl_1(_x)
+   |
+
+error[E0308]: mismatched types
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL |     Test::assoc(1_i32);
+   |     ----------- ^^^^^ expected `&Test`, found `i32`
+   |     |
+   |     arguments to this function are incorrect
+   |
+note: method defined here
+  --> splat-overload-diagnostics/src/bin/diag-receiver-mismatch.rs:LL:CC
+   |
+LL | overload! {
+LL |     impl Test {
+LL |         fn assoc(&self) {}
+   |            ^^^^^ -----
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `splat-overload-diagnostics` (bin "diag-receiver-mismatch") due to 4 previous errors

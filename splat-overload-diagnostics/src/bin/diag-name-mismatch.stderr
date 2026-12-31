@@ -44,20 +44,26 @@ LL | | }
 error[E0599]: no method named `method_different_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
-LL | struct Test;
-   | ----------- method `method_different_name` not found for this struct
-...
 LL |     test.method_different_name(1.0);
    |          ^^^^^^^^^^^^^^^^^^^^^ method not found in `Test`
+   |
+note: method `method_different_name` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
+   |
+LL | struct Test;
+   | ^^^^^^^^^^^
 
 error[E0599]: no method named `method_other_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
-LL | struct Test;
-   | ----------- method `method_other_name` not found for this struct
-...
 LL |     test.method_other_name(1.0, -2);
    |          ^^^^^^^^^^^^^^^^^ method not found in `Test`
+   |
+note: method `method_other_name` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
+   |
+LL | struct Test;
+   | ^^^^^^^^^^^
 
 error[E0277]: missing overload for arguments `()`
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
@@ -97,20 +103,26 @@ LL | | }
 error[E0599]: no associated function or constant named `assoc_different_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
-LL | struct Test;
-   | ----------- associated function or constant `assoc_different_name` not found for this struct
-...
 LL |     Test::assoc_different_name(1.0);
    |           ^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `Test`
+   |
+note: associated function or constant `assoc_different_name` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
+   |
+LL | struct Test;
+   | ^^^^^^^^^^^
 
 error[E0599]: no associated function or constant named `assoc_other_name` found for struct `Test` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
    |
-LL | struct Test;
-   | ----------- associated function or constant `assoc_other_name` not found for this struct
-...
 LL |     Test::assoc_other_name(1.0, -2);
    |           ^^^^^^^^^^^^^^^^ associated function or constant not found in `Test`
+   |
+note: associated function or constant `assoc_other_name` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC
+   |
+LL | struct Test;
+   | ^^^^^^^^^^^
 
 error[E0277]: missing overload for arguments `()`
   --> splat-overload-diagnostics/src/bin/diag-name-mismatch.rs:LL:CC

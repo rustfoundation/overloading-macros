@@ -29,38 +29,50 @@ LL |         const REQUIRED: bool = true;
 error[E0599]: no method named `method` found for struct `Struct` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
-LL | struct Struct;
-   | ------------- method `method` not found for this struct
-...
 LL |     s.method(1_i32);
    |       ^^^^^^ method not found in `Struct`
+   |
+note: method `method` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
+   |
+LL | struct Struct;
+   | ^^^^^^^^^^^^^
 
 error[E0599]: no method named `method` found for struct `Struct` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
-LL | struct Struct;
-   | ------------- method `method` not found for this struct
-...
 LL |     s.method(1.0_f64);
    |       ^^^^^^ method not found in `Struct`
+   |
+note: method `method` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
+   |
+LL | struct Struct;
+   | ^^^^^^^^^^^^^
 
 error[E0599]: no method named `not_overloaded_method` found for struct `Struct` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
-LL | struct Struct;
-   | ------------- method `not_overloaded_method` not found for this struct
-...
 LL |     s.not_overloaded_method(&1_i32);
    |       ^^^^^^^^^^^^^^^^^^^^^ method not found in `Struct`
+   |
+note: method `not_overloaded_method` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
+   |
+LL | struct Struct;
+   | ^^^^^^^^^^^^^
 
 error[E0599]: no associated function or constant named `REQUIRED` found for struct `Struct` in the current scope
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
    |
-LL | struct Struct;
-   | ------------- associated function or constant `REQUIRED` not found for this struct
-...
 LL |     let _a: bool = Struct::REQUIRED;
    |                            ^^^^^^^^ associated function or constant not found in `Struct`
+   |
+note: associated function or constant `REQUIRED` not found for this struct
+  --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC
+   |
+LL | struct Struct;
+   | ^^^^^^^^^^^^^
 
 error[E0223]: ambiguous associated type
   --> splat-overload-diagnostics/src/bin/diag-non-fn-items.rs:LL:CC

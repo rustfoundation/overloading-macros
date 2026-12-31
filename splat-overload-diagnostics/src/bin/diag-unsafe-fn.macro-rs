@@ -71,6 +71,47 @@ impl Reader {
         unsafe { args.call(self) }
     }
 }
+#[diagnostic::on_unimplemented(
+    message = "missing overload for arguments `{Self}`",
+    label = "the argument types `{Self}` do not match any overload",
+    note = "check for missing or extra arguments, and check argument types",
+    note = "consider adding a new overload in the overload! {{ ... }} block",
+    note = "this call only checks `{R}` overloads, choose a different receiver with `(&mut value).peek(...)` or `(&*reference).peek(...)`",
+)]
+trait PeekArgs<R>: std::marker::Tuple {
+    type Output;
+    unsafe fn call(self, this: R) -> Self::Output;
+}
+impl PeekArgs<&Reader> for (*const i32,) {
+    type Output = i32;
+    unsafe fn call(self, this: &Reader) -> Self::Output {
+        let ptr = self.0;
+        unsafe { this.__peek_impl_0(ptr) }
+    }
+}
+impl PeekArgs<&mut Reader> for (*const i32, usize) {
+    type Output = i32;
+    unsafe fn call(self, this: &mut Reader) -> Self::Output {
+        let ptr = self.0;
+        let offset = self.1;
+        unsafe { this.__peek_impl_1(ptr, offset) }
+    }
+}
+impl Reader {
+    unsafe fn __peek_impl_0(&self, ptr: *const i32) -> i32 {
+        { unsafe { *ptr } }
+    }
+    unsafe fn __peek_impl_1(&mut self, ptr: *const i32, offset: usize) -> i32 {
+        { unsafe { *ptr.add(offset) } }
+    }
+}
+trait ReaderPeekReceiver: Sized {
+    unsafe fn peek<T: PeekArgs<Self>>(self, #[rustc_splat] args: T) -> T::Output {
+        unsafe { args.call(self) }
+    }
+}
+impl ReaderPeekReceiver for &Reader {}
+impl ReaderPeekReceiver for &mut Reader {}
 fn main() {
     let x = 42;
     let ptr = &raw const x;
@@ -78,4 +119,6 @@ fn main() {
     read(ptr, 0);
     Reader.get(ptr);
     Reader.get(ptr, 0);
+    Reader.peek(ptr);
+    (&mut Reader).peek(ptr, 0);
 }

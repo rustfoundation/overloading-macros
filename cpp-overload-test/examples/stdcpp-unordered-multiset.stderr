@@ -1,24 +1,41 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'begin: &self' and 'begin: &mut self'
+error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:LL:CC
    |
-LL |         fn begin(&mut self) where T: Sized {
-   |            ^^^^^
+LL |         fn begin(&self) -> StdUnorderedMultisetIter<&T> where T: Sized {
+   |                                                     ^ this lifetime must come from the implemented type
+   |
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdUnorderedMultiset {
+LL |         /// ### Incompatibilities
+...
+LL |         /// but the overload! macro doesn't add one.
+LL ~         fn begin(&self) -> StdUnorderedMultisetIter<&'a T> where T: Sized {
+LL |             todo!()
+...
+LL |     }
+LL ~ }<'a>
+   |
 
-error[E0119]: conflicting implementations of trait `BeginArgs<StdUnorderedMultiset>` for type `()`
+error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-unordered-multiset.rs:LL:CC
    |
-LL | / overload! {
-LL | |     impl StdUnorderedMultiset {
-LL | |         /// ### Incompatibilities
-LL | |         ///
-...  |
-LL | | }
-   | | ^
-   | | |
-   | |_first implementation here
-   |   conflicting implementation for `()`
+LL |         fn begin(&mut self) -> StdUnorderedMultisetIter<&mut T> where T: Sized {
+   |                                                         ^ this lifetime must come from the implemented type
    |
-   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdUnorderedMultiset {
+LL |         /// ### Incompatibilities
+...
+LL |
+LL ~         fn begin(&mut self) -> StdUnorderedMultisetIter<&'a mut T> where T: Sized {
+LL |             todo!()
+LL |         }
+LL |     }
+LL ~ }<'a>
+   |
 
-For more information about this error, try `rustc --explain E0119`.
 error: could not compile `cpp-overload-test` (example "stdcpp-unordered-multiset") due to 2 previous errors

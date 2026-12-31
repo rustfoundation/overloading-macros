@@ -30,5 +30,21 @@ LL |     Reader.get(ptr, 0);
    |
    = note: consult the function's documentation for information on how to avoid undefined behavior
 
+error[E0133]: call to unsafe function `ReaderPeekReceiver::peek` is unsafe and requires unsafe block
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-fn.rs:LL:CC
+   |
+LL |     Reader.peek(ptr);
+   |     ^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0133]: call to unsafe function `ReaderPeekReceiver::peek` is unsafe and requires unsafe block
+  --> splat-overload-diagnostics/src/bin/diag-unsafe-fn.rs:LL:CC
+   |
+LL |     (&mut Reader).peek(ptr, 0);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
 For more information about this error, try `rustc --explain E0133`.
-error: could not compile `splat-overload-diagnostics` (bin "diag-unsafe-fn") due to 4 previous errors
+error: could not compile `splat-overload-diagnostics` (bin "diag-unsafe-fn") due to 6 previous errors

@@ -1,46 +1,42 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'back: &self' and 'back: &mut self'
-  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
-   |
-LL |         fn back(&mut self) -> Option<&mut T> {
-   |            ^^^^
-
 error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL |         fn back(&self) -> Option<&T> {
    |                                  ^ this lifetime must come from the implemented type
-...
-LL | }
-   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdListX {
+LL |         /// Get the last element of the list as a constant reference.
+...
+LL |         /// `&'static`, which is not pleasant to use.
+LL ~         fn back(&self) -> Option<&'a T> {
+LL |             todo!()
+...
+LL |     }
+LL ~ }<'a>
+   |
 
 error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
    |
 LL |         fn back(&mut self) -> Option<&mut T> {
    |                                      ^ this lifetime must come from the implemented type
-...
-LL | }
-   |  - you could add a lifetime on the impl block, if the trait or the self type could have one
    |
    = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
-
-error[E0119]: conflicting implementations of trait `BackArgs<StdListX>` for type `()`
-  --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
+help: add a lifetime to the impl block and use it in the trait and associated type
    |
-LL | / overload! {
-LL | |     impl StdListX {
-LL | |         /// Get the last element of the list as a constant reference.
-LL | |         ///
-...  |
-LL | | }
-   | | ^
-   | | |
-   | |_first implementation here
-   |   conflicting implementation for `()`
+LL ~     impl 'aStdListX {
+LL |         /// Get the last element of the list as a constant reference.
+...
+LL |         /// Get the last element of the list as a mutable reference.
+LL ~         fn back(&mut self) -> Option<&'a mut T> {
+LL |             todo!()
+LL |         }
+LL |     }
+LL ~ }<'a>
    |
-   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `InsertArgs<StdListY>` for type `(&StdListIterY, i32)`
   --> cpp-overload-test/examples/stdcpp-list.rs:LL:CC
@@ -75,4 +71,4 @@ LL | | }
    = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.
-error: could not compile `cpp-overload-test` (example "stdcpp-list") due to 6 previous errors
+error: could not compile `cpp-overload-test` (example "stdcpp-list") due to 4 previous errors

@@ -80,21 +80,22 @@ struct StdArray3([T; 3]);
     label = "the argument types `{Self}` do not match any overload",
     note = "check for missing or extra arguments, and check argument types",
     note = "consider adding a new overload in the overload! {{ ... }} block",
+    note = "this call only checks `{R}` overloads, choose a different receiver with `(&mut value).at(...)` or `(&*reference).at(...)`",
 )]
 trait AtArgs<R>: std::marker::Tuple {
     type Output;
-    fn call(self, this: &mut R) -> Self::Output;
+    fn call(self, this: R) -> Self::Output;
 }
-impl AtArgs<StdArray3> for (usize,) {
+impl AtArgs<&mut StdArray3> for (usize,) {
     type Output = &mut T;
     fn call(self, this: &mut StdArray3) -> Self::Output {
         let _pos = self.0;
         this.__at_impl_0(_pos)
     }
 }
-impl AtArgs<StdArray3> for (usize,) {
+impl AtArgs<&StdArray3> for (usize,) {
     type Output = &T;
-    fn call(self, this: &mut StdArray3) -> Self::Output {
+    fn call(self, this: &StdArray3) -> Self::Output {
         let _pos = self.0;
         this.__at_impl_1(_pos)
     }
@@ -106,10 +107,14 @@ impl StdArray3 {
     fn __at_impl_1(&self, _pos: usize) -> &T {
         { ::core::panicking::todo_default_msg() }
     }
-    fn at<T: AtArgs<Self>>(&mut self, #[rustc_splat] args: T) -> T::Output {
+}
+trait StdArray3AtReceiver: Sized {
+    fn at<T: AtArgs<Self>>(self, #[rustc_splat] args: T) -> T::Output {
         args.call(self)
     }
 }
+impl StdArray3AtReceiver for &StdArray3 {}
+impl StdArray3AtReceiver for &mut StdArray3 {}
 #[diagnostic::on_unimplemented(
     message = "missing overload for arguments `{Self}`",
     label = "the argument types `{Self}` do not match any overload",
