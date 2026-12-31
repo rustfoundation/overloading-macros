@@ -1,0 +1,71 @@
+error[E0277]: missing overload for arguments `(_,)`
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL |     foo.method(1_i32);
+   |         ------ ^^^^^ the argument types `(_,)` do not match any overload
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the trait `MethodArgs<&Foo>` is not implemented for `(_,)`
+   = note: check for missing or extra arguments, and check argument types
+   = note: consider adding a new overload in the overload! { ... } block
+   = note: this call only checks `&Foo` overloads, choose a different receiver with `(&mut value).method(...)` or `(&*reference).method(...)`
+help: the following other types implement trait `MethodArgs<R>`
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self) {}
+LL | |         fn method(&mut self, _x: i32) {}
+LL | |     }
+LL | | }
+   | | ^
+   | | |
+   | |_`()` implements `MethodArgs<&Foo>`
+   |   `(i32,)` implements `MethodArgs<&mut Foo>`
+note: required by a bound in `FooMethodReceiver::method`
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self) {}
+LL | |         fn method(&mut self, _x: i32) {}
+LL | |     }
+LL | | }
+   | |_^ required by this bound in `FooMethodReceiver::method`
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: missing overload for arguments `()`
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL |     foo_mut.method();
+   |             ^^^^^^ the argument types `()` do not match any overload
+   |
+   = note: check for missing or extra arguments, and check argument types
+   = note: consider adding a new overload in the overload! { ... } block
+   = note: this call only checks `&mut Foo` overloads, choose a different receiver with `(&mut value).method(...)` or `(&*reference).method(...)`
+help: the trait `MethodArgs<&mut Foo>` is not implemented for `()`
+      but trait `MethodArgs<&Foo>` is implemented for it
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self) {}
+LL | |         fn method(&mut self, _x: i32) {}
+LL | |     }
+LL | | }
+   | |_^
+note: required by a bound in `FooMethodReceiver::method`
+  --> splat-overload-diagnostics/src/bin/diag-methods-mixed-self.rs:LL:CC
+   |
+LL | / overload! {
+LL | |     impl Foo {
+LL | |         fn method(&self) {}
+LL | |         fn method(&mut self, _x: i32) {}
+LL | |     }
+LL | | }
+   | |_^ required by this bound in `FooMethodReceiver::method`
+   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `splat-overload-diagnostics` (bin "diag-methods-mixed-self") due to 2 previous errors

@@ -12,9 +12,9 @@
 //! This collision comes from translating initializer lists into separate arguments:
 //! C++ has a distinct `initializer_list<T>` parameter and braced-initialization syntax.
 //!
-//! The macro also rejects `front(&self)` and `front(&mut self)` in one overload set.
-//! Its single dispatch method must have one receiver kind, so it cannot directly
-//! represent the const and non-const C++ accessor pair.
+//! `front(&self)` and `front(&mut self)` also fail because they return references
+//! to an element. The macro doesn't add a lifetime for them to the generated code, so
+//! it cannot directly represent the const and non-const C++ accessor pair.
 //!
 //! ### Macro ergonomics
 //!

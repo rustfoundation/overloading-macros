@@ -1,24 +1,41 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'top: &self' and 'top: &mut self'
+error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-stack.rs:LL:CC
    |
-LL |         fn top(&mut self) where T: Sized {
-   |            ^^^
+LL |         fn top(&self) -> Option<&T> where T:Sized {
+   |                                 ^ this lifetime must come from the implemented type
+   |
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdStack {
+LL |         /// ### Incompatibilities
+...
+LL |         /// and not `stack.top()`
+LL ~         fn top(&self) -> Option<&'a T> where T:Sized {
+LL |             todo!()
+...
+LL |     }
+LL ~ }<'a>
+   |
 
-error[E0119]: conflicting implementations of trait `TopArgs<StdStack>` for type `()`
+error: missing lifetime in associated type
   --> cpp-overload-test/examples/stdcpp-stack.rs:LL:CC
    |
-LL | / overload! {
-LL | |     impl StdStack {
-LL | |         /// ### Incompatibilities
-LL | |         ///
-...  |
-LL | | }
-   | | ^
-   | | |
-   | |_first implementation here
-   |   conflicting implementation for `()`
+LL |         fn top(&mut self) -> Option<&mut T> where T: Sized {
+   |                                     ^ this lifetime must come from the implemented type
    |
-   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+help: add a lifetime to the impl block and use it in the trait and associated type
+   |
+LL ~     impl 'aStdStack {
+LL |         /// ### Incompatibilities
+...
+LL |
+LL ~         fn top(&mut self) -> Option<&'a mut T> where T: Sized {
+LL |             todo!()
+LL |         }
+LL |     }
+LL ~ }<'a>
+   |
 
-For more information about this error, try `rustc --explain E0119`.
 error: could not compile `cpp-overload-test` (example "stdcpp-stack") due to 2 previous errors

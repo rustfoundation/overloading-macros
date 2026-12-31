@@ -18,18 +18,22 @@ struct StdUnorderedMultiset(*mut c_void, PhantomData<T>);
 
 type T = std::ffi::c_int;
 
-// The overload! macro can't overload on &self vs &mut self
+/// A fake iterator that borrows the set, like `StdForwardListIter` in `forward_list.rs`.
+#[expect(dead_code, reason = "Incompatible overloads can't be used")]
+struct StdUnorderedMultisetIter<ItemRef>(*mut c_void, PhantomData<ItemRef>);
+
+// The overload! macro doesn't add lifetimes to return types
 overload! {
     impl StdUnorderedMultiset {
         /// ### Incompatibilities
         ///
-        /// The overload! macro can't overload on `&self` vs `&mut self`, because it has to
-        /// dispatch the overload through a single function, which can only have one receiver type.
-        fn begin(&self) where T: Sized {
+        /// The iterators borrow the set, hence the generated code needs a lifetime for them,
+        /// but the overload! macro doesn't add one.
+        fn begin(&self) -> StdUnorderedMultisetIter<&T> where T: Sized {
             todo!()
         }
 
-        fn begin(&mut self) where T: Sized {
+        fn begin(&mut self) -> StdUnorderedMultisetIter<&mut T> where T: Sized {
             todo!()
         }
     }

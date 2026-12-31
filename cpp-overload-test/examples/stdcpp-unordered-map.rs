@@ -27,31 +27,6 @@ struct KeyValue {
 #[expect(dead_code, reason = "Incompatible overloads can't be used")]
 struct StdUnorderedMap(Vec<KeyValue>);
 
-// Accessors: `max_load_factor(...)`
-overload! {
-    impl StdUnorderedMap {
-        /// Gets the maximum load factor, a `const` method in C++.
-        ///
-        /// ### Incompatibilities
-        ///
-        /// The `overload!` macro requires all overloads in a group to have matching
-        /// receiver kinds, but `max_load_factor` uses both `&self` and `&mut self`.
-        ///
-        /// ### Workarounds
-        ///
-        /// Use associated functions with explicit `&StdUnorderedMap` and
-        /// `&mut StdUnorderedMap` parameters, as in `src/stdcpp/unordered_map.rs`.
-        fn max_load_factor(&self) -> f32 {
-            todo!()
-        }
-
-        /// Set the maximum load factor, a non-`const` method in C++.
-        fn max_load_factor(&mut self, _ml: f32) {
-            todo!()
-        }
-    }
-}
-
 // Accessors: `contains(...)`
 overload! {
     impl StdUnorderedMap {

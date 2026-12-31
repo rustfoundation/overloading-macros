@@ -154,17 +154,17 @@ type W = std::ffi::c_int;
 
 // Accessors: `front(...)`
 overload! {
-    impl StdForwardList {
+    impl StdForwardListW {
         /// ### Incompatibilities
         ///
-        /// The `overload!` macro can't overload on `&self` vs `&mut self`, because it has to
-        /// dispatch the overload through a single function, which can only have one receiver type.
-        fn front(&self) -> Option<&T> where T: Sized {
-            StdForwardList::front_const(self)
+        /// These overloads return a reference  to an element, so the generated code needs a
+        /// lifetime for it, but the `overload!` macro doesn't add one.
+        fn front(&self) -> Option<&W> where W: Sized {
+            todo!()
         }
 
-        fn front(&mut self) -> Option<&mut T> where T: Sized {
-            StdForwardList::front_mut(self)
+        fn front(&mut self) -> Option<&mut W> where W: Sized {
+            todo!()
         }
     }
 }

@@ -1,24 +1,19 @@
-error: all overloads must have the same receiver kind (&self, &mut self, self, or no receiver), got 'max_load_factor: &self' and 'max_load_factor: &mut self'
+error[E0425]: cannot find type `Q` in this scope
   --> cpp-overload-test/examples/stdcpp-unordered-map.rs:LL:CC
    |
-LL |         fn max_load_factor(&mut self, _ml: f32) {
-   |            ^^^^^^^^^^^^^^^
-
-error[E0596]: cannot borrow data in a `&` reference as mutable
+LL |         fn contains<Q>(&self, _key: &Q) -> bool {
+   |                                      ^ not found in this scope
+   |
+note: similarly named type alias `K` defined here
   --> cpp-overload-test/examples/stdcpp-unordered-map.rs:LL:CC
    |
-LL | / overload! {
-LL | |     impl StdUnorderedMap {
-LL | |         /// Gets the maximum load factor, a `const` method in C++.
-LL | |         ///
-...  |
-LL | | }
-   | | ^
-   | | |
-   | |_`this` is a `&` reference, so it cannot be borrowed as mutable
-   |   consider changing this binding's type to be: `&mut StdUnorderedMap`
+LL | type K = std::ffi::c_int;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a type alias with a similar name exists
    |
-   = note: this error originates in the macro `overload` (in Nightly builds, run with -Z macro-backtrace for more info)
+LL -         fn contains<Q>(&self, _key: &Q) -> bool {
+LL +         fn contains<Q>(&self, _key: &K) -> bool {
+   |
 
-For more information about this error, try `rustc --explain E0596`.
-error: could not compile `cpp-overload-test` (example "stdcpp-unordered-map") due to 2 previous errors
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `cpp-overload-test` (example "stdcpp-unordered-map") due to 1 previous error
