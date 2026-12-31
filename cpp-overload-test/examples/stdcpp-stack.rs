@@ -23,12 +23,12 @@ overload! {
         /// ### Incompatibilities
         ///
         /// cpp has two `two` top functions with the same name, `T& top()` return an item you can change,
-        /// and `const T& top() const` return a read only one. they only differ by const,
+        /// and `const T& top() const` return a read only one. They only differ by const,
         /// which in Rust is `&mut self` reciever vs a `&self ` receiver.
         ///
-        /// the overload! cant express this. it turns all overloads with the same name into one
-        /// real function, that sends each call to the right version. and one function can
-        /// only have one kind of receiver , never `&self` and `&mut self` at the same time.
+        /// The overload! can't express this, because both functions return a reference to an item in
+        /// the stack. The generated code needs a lifetime for that reference and the macro doesn't
+        /// add one.
         ///
         /// ### Workarounds
         ///
@@ -45,11 +45,11 @@ overload! {
         /// lifetimes , so the reference has to be static, and the stack has to be leaked ,
         /// which is very awkward to use and the callers write `StdStack::top(&stack)`
         /// and not `stack.top()`
-        fn top(&self) where T:Sized {
+        fn top(&self) -> Option<&T> where T:Sized {
             todo!()
         }
 
-        fn top(&mut self) where T: Sized {
+        fn top(&mut self) -> Option<&mut T> where T: Sized {
             todo!()
         }
     }

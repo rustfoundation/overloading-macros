@@ -33,9 +33,8 @@ overload! {
         ///
         /// ### Incompatibilities
         ///
-        /// Same problem as `front` in `stdcpp-forward-list.rs`. Everything in an overload set goes
-        /// through one dispatch function, and that function has one receiver, so `&self` and
-        /// `&mut self` can't share a set. The macro panics.
+        /// Same problem as `front` in `stdcpp-forward-list.rs`. The generated code needs lifetime
+        /// for the returned reference, and the macro doesn't add one yet.
         ///
         /// ### Workarounds
         ///

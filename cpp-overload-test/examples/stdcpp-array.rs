@@ -88,16 +88,14 @@ overload! {
         /// ### Incompatibilities
         ///
         /// C++ overloads `at` on whether the array is `const`, which maps to Rust `&self`
-        /// and `&mut self`. `overload!` can't overload on the receiver, because it
-        /// dispatches every overload through a single function, which can only have one receiver
-        /// type. `front`, `back`, `data`, `begin`, `end`, `rbegin`, and `rend` fail in the same
-        /// way.
+        /// and `&mut self`. Both overloads return a reference to an element, hence the generated
+        /// code needs a lifetime for it, but `overload!` doesn't add one yet. `front`, `back`,
+        /// and any iterators that borrow the array fail in the same way.
         ///
         /// ### Workarounds
         ///
-        /// Pass the array as an ordinary argument instead of `self`, like `get` in
-        /// `array.rs`. `&StdArray3` and `&mut StdArray3` are different types, so they can be
-        /// overloaded.
+        /// Pass a `'static` reference to the array as an ordinary argument instead of `self`, like
+        /// `get` in `array.rs`.
         fn at(&mut self, _pos: usize) -> &mut T {
             todo!()
         }

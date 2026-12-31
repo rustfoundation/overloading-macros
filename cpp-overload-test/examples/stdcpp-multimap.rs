@@ -35,11 +35,11 @@ overload! {
         ///
         /// ### Incompatibilities
         ///
-        /// The `overload!` macro can't overload on `&self` vs `&mut self`,
-        /// because all overloads must have the same receiver kind.
+        /// These overloads return a reference to an element, so the generated code needs a
+        /// lifetime for it, but the `overload!` macro doesn't add one yet.
         ///
-        /// This also affects other const and non-const accessors, such as
-        /// `lower_bound`, `upper_bound`, `equal_range`, `begin` and `end`.
+        /// This also affects other const and non-const accessors, if their iterators borrow the
+        /// map, such as `lower_bound`, `upper_bound`, `equal_range`, `begin` and `end`.
         fn find(&self, _key: K) -> Option<&(K, V)> {
             todo!()
         }
@@ -82,7 +82,7 @@ overload! {
     }
 }
 
-/// A wrapper struct to demonstrate the workaround for different receiver kinds.
+/// A wrapper struct to demonstrate the workaround for missing lifetimes.
 struct StdMultimapC(Vec<(K, V)>);
 
 // Workaround: associated functions with an explicit `this` argument.
